@@ -10,6 +10,46 @@ import { Text } from '@react-three/drei'
 const GOLD = '#c9a96e'
 const STAIR_COLOR = '#b0a79a'
 
+const STAND_ANGLE_WIDTH = Math.PI / 4 - 0.025
+
+// ==========================================
+// STAND CONFIGURATION
+// ==========================================
+
+export const STANDS = [
+  {
+    id: 'sachin',
+    name: 'Sachin Tendulkar Stand',
+    angle: 0,
+  },
+  {
+    id: 'virat',
+    name: 'Virat Kohli Stand',
+    angle: Math.PI / 2,
+  },
+  {
+    id: 'kapil',
+    name: 'Kapil Dev Stand',
+    angle: Math.PI,
+  },
+  {
+    id: 'rohit',
+    name: 'Rohit Sharma Stand',
+    angle: (Math.PI * 3) / 2,
+  },
+]
+
+// ==========================================
+// ANGLE UTILITIES
+// ==========================================
+
+function getAngleDifference(angle, center) {
+  return Math.atan2(
+    Math.sin(angle - center),
+    Math.cos(angle - center)
+  )
+}
+
 // ==========================================
 // INDIVIDUAL SEATS
 // ==========================================
@@ -21,6 +61,7 @@ function TierSeats({
   rowRise,
   rows,
   color,
+  standAngle,
   seatsPerRow = 180,
 }) {
   const seatRef = useRef(null)
@@ -37,7 +78,20 @@ function TierSeats({
         if (positionInSection < 2) continue
 
         const angle = (seat / seatsPerRow) * Math.PI * 2
-        const radius = innerRadius + row * radialStep + radialStep / 2
+
+        const difference = getAngleDifference(
+          angle,
+          standAngle
+        )
+
+        if (Math.abs(difference) > STAND_ANGLE_WIDTH) {
+          continue
+        }
+
+        const radius =
+          innerRadius +
+          row * radialStep +
+          radialStep / 2
 
         items.push({
           x: Math.cos(angle) * radius,
@@ -49,7 +103,15 @@ function TierSeats({
     }
 
     return items
-  }, [innerRadius, baseY, radialStep, rowRise, rows, seatsPerRow])
+  }, [
+    innerRadius,
+    baseY,
+    radialStep,
+    rowRise,
+    rows,
+    seatsPerRow,
+    standAngle,
+  ])
 
   useLayoutEffect(() => {
     if (!seatRef.current || !backRef.current) return
@@ -69,7 +131,10 @@ function TierSeats({
       seatObject.rotation.set(0, rotation, 0)
       seatObject.updateMatrix()
 
-      seatRef.current.setMatrixAt(index, seatObject.matrix)
+      seatRef.current.setMatrixAt(
+        index,
+        seatObject.matrix
+      )
 
       backObject.position.set(
         seat.x,
@@ -81,7 +146,10 @@ function TierSeats({
       backObject.translateZ(-0.10)
       backObject.updateMatrix()
 
-      backRef.current.setMatrixAt(index, backObject.matrix)
+      backRef.current.setMatrixAt(
+        index,
+        backObject.matrix
+      )
     })
 
     seatRef.current.instanceMatrix.needsUpdate = true
@@ -93,6 +161,8 @@ function TierSeats({
 
   return (
     <group>
+      {/* SEAT BASES */}
+
       <instancedMesh
         ref={seatRef}
         args={[null, null, seats.length]}
@@ -108,6 +178,8 @@ function TierSeats({
           metalness={0.04}
         />
       </instancedMesh>
+
+      {/* SEAT BACKS */}
 
       <instancedMesh
         ref={backRef}
@@ -140,10 +212,7 @@ function RadialStaircase({
   rowRise,
 }) {
   const stairWidth = 0.34
-
   const railOffset = 0.235
-
-  // REDUCED RAILING HEIGHT
   const railHeight = 0.48
 
   const totalLength = rows * radialStep
@@ -151,7 +220,10 @@ function RadialStaircase({
 
   const rotation = -angle - Math.PI / 2
 
-  const railAngle = Math.atan2(totalRise, totalLength)
+  const railAngle = Math.atan2(
+    totalRise,
+    totalLength
+  )
 
   return (
     <group
@@ -162,7 +234,6 @@ function RadialStaircase({
       ]}
       rotation={[0, rotation, 0]}
     >
-
       {/* INDIVIDUAL STAIR TREADS */}
 
       {Array.from({ length: rows }, (_, row) => {
@@ -195,16 +266,17 @@ function RadialStaircase({
         )
       })}
 
-
       {/* HANDRAIL SUPPORT POSTS */}
 
       {[-railOffset, railOffset].map((side) => (
         <group key={`rail-side-${side}`}>
-
           {Array.from(
             { length: Math.ceil(rows / 3) + 1 },
             (_, index) => {
-              const row = Math.min(index * 3, rows - 1)
+              const row = Math.min(
+                index * 3,
+                rows - 1
+              )
 
               const distance = row * radialStep
 
@@ -236,10 +308,8 @@ function RadialStaircase({
               )
             }
           )}
-
         </group>
       ))}
-
 
       {/* SLIM CONTINUOUS HANDRAILS */}
 
@@ -272,7 +342,6 @@ function RadialStaircase({
           />
         </mesh>
       ))}
-
     </group>
   )
 }
@@ -284,25 +353,57 @@ function RadialStaircase({
 
 function SeatingTier({
   name,
+  tierId,
   innerRadius,
   baseY,
   rows,
   color,
   radialStep = 0.13,
   rowRise = 0.075,
+  standAngle,
+  selectedTier,
+  isStandSelected,
+  onSelectStand,
+  onSelectTier,
 }) {
-  const outerRadius = innerRadius + rows * radialStep
+  const outerRadius =
+    innerRadius + rows * radialStep
+
+  const staircaseAngles = [
+    standAngle - Math.PI / 6,
+    standAngle + Math.PI / 6,
+  ]
+
+  const handleStandClick = (event) => {
+    event.stopPropagation()
+    onSelectStand?.()
+  }
+
+  const handleTierClick = (event) => {
+  event.stopPropagation()
+
+  if (!isStandSelected) {
+    onSelectStand?.()
+    return
+  }
+
+  onSelectTier?.(tierId)
+}
+
+  const isSelected = selectedTier === tierId
 
   return (
     <group>
-
       {/* CONCRETE SEATING PLATFORMS */}
 
       {Array.from({ length: rows }, (_, row) => {
-        const radius = innerRadius + (row + 1) * radialStep
+        const radius =
+          innerRadius + (row + 1) * radialStep
+
         const y = baseY + row * rowRise
 
-        const innerRatio = 1 - radialStep * 0.82 / radius
+        const innerRatio =
+          1 - radialStep * 0.82 / radius
 
         return (
           <mesh
@@ -311,18 +412,35 @@ function SeatingTier({
             position={[0, y + 0.025, 0]}
             scale={[radius, radius, 1]}
             receiveShadow
+            onClick={handleTierClick}
+            onPointerOver={() => {
+              document.body.style.cursor = 'pointer'
+            }}
+            onPointerOut={() => {
+              document.body.style.cursor = 'auto'
+            }}
           >
-            <ringGeometry args={[innerRatio, 1, 180]} />
+            <ringGeometry
+              args={[
+                innerRatio,
+                1,
+                180,
+                1,
+                -(standAngle + STAND_ANGLE_WIDTH),
+                STAND_ANGLE_WIDTH * 2,
+              ]}
+            />
 
             <meshStandardMaterial
-              color="#77736e"
+              color={isSelected ? GOLD : '#77736e'}
+              emissive={isSelected ? '#8a642c' : '#000000'}
+              emissiveIntensity={isSelected ? 0.28 : 0}
               roughness={0.92}
               side={THREE.DoubleSide}
             />
           </mesh>
         )
       })}
-
 
       {/* INDIVIDUAL SEATS */}
 
@@ -333,14 +451,22 @@ function SeatingTier({
         rowRise={rowRise}
         rows={rows}
         color={color}
+        standAngle={standAngle}
       />
-
 
       {/* REAR CONCRETE FASCIA */}
 
       <mesh
-        position={[0, baseY + rows * rowRise, 0]}
-        scale={[outerRadius, 1, outerRadius]}
+        position={[
+          0,
+          baseY + rows * rowRise,
+          0,
+        ]}
+        scale={[
+          outerRadius,
+          1,
+          outerRadius,
+        ]}
       >
         <cylinderGeometry
           args={[1, 1, 0.48, 180, 1, true]}
@@ -354,27 +480,19 @@ function SeatingTier({
         />
       </mesh>
 
+      {/* RADIAL STAIRCASES */}
 
-      {/* SIX RADIAL STAIRCASES */}
-
-      {Array.from({ length: 6 }, (_, index) => {
-        const angle =
-          (index / 6) * Math.PI * 2 +
-          THREE.MathUtils.degToRad(1)
-
-        return (
-          <RadialStaircase
-            key={`${name}-staircase-${index}`}
-            angle={angle}
-            innerRadius={innerRadius}
-            baseY={baseY}
-            rows={rows}
-            radialStep={radialStep}
-            rowRise={rowRise}
-          />
-        )
-      })}
-
+      {staircaseAngles.map((angle, index) => (
+        <RadialStaircase
+          key={`${name}-staircase-${index}`}
+          angle={angle}
+          innerRadius={innerRadius}
+          baseY={baseY}
+          rows={rows}
+          radialStep={radialStep}
+          rowRise={rowRise}
+        />
+      ))}
     </group>
   )
 }
@@ -384,9 +502,18 @@ function SeatingTier({
 // PREMIUM CRICKETER STAND SIGNAGE
 // ==========================================
 
-function StandSign({ name, angle }) {
+function StandSign({
+  name,
+  angle,
+  onSelect,
+}) {
   const radius = 13.25
   const signHeight = 5.82
+
+  const handleClick = (event) => {
+    event.stopPropagation()
+    onSelect?.()
+  }
 
   return (
     <group
@@ -395,9 +522,12 @@ function StandSign({ name, angle }) {
         signHeight,
         Math.sin(angle) * radius,
       ]}
-      rotation={[0, -angle - Math.PI / 2, 0]}
+      rotation={[
+        0,
+        -angle - Math.PI / 2,
+        0,
+      ]}
     >
-
       {/* LEFT SUPPORT */}
 
       <mesh position={[-1.35, -0.32, 0]}>
@@ -418,7 +548,7 @@ function StandSign({ name, angle }) {
         <meshStandardMaterial
           color={GOLD}
           metalness={0.85}
-          roughness={0.25}
+          roughness={0.3}
         />
       </mesh>
 
@@ -441,7 +571,7 @@ function StandSign({ name, angle }) {
 
       {/* GOLD FRAME */}
 
-      <mesh>
+      <mesh onClick={handleClick}>
         <boxGeometry args={[3.55, 0.42, 0.14]} />
 
         <meshStandardMaterial
@@ -453,7 +583,10 @@ function StandSign({ name, angle }) {
 
       {/* DARK GLASS */}
 
-      <mesh position={[0, 0, 0.085]}>
+      <mesh
+        position={[0, 0, 0.085]}
+        onClick={handleClick}
+      >
         <boxGeometry args={[3.43, 0.34, 0.08]} />
 
         <meshStandardMaterial
@@ -480,33 +613,100 @@ function StandSign({ name, angle }) {
       >
         {name.toUpperCase()}
       </Text>
-
     </group>
   )
 }
 
 
 // ==========================================
-// STAND SIGNAGE
+// COMPLETE INDIVIDUAL STAND
 // ==========================================
 
-function StandSignage() {
-  const stands = [
-    { name: 'SACHIN TENDULKAR STAND', angle: 0 },
-    { name: 'VIRAT KOHLI STAND', angle: Math.PI / 2 },
-    { name: 'KAPIL DEV STAND', angle: Math.PI },
-    { name: 'ROHIT SHARMA STAND', angle: (Math.PI * 3) / 2 },
-  ]
+function CricketStand({
+  stand,
+  selectedTier,
+  isStandSelected,
+  onSelectStand,
+  onSelectTier,
+}) {
+  const selectThisStand = () => {
+    onSelectStand(stand.id)
+  }
 
   return (
     <group>
-      {stands.map((stand) => (
-        <StandSign
-          key={stand.name}
-          name={stand.name}
-          angle={stand.angle}
-        />
-      ))}
+      {/* LOWER TIER */}
+
+      <SeatingTier
+        name="Lower Stand"
+        tierId="lower"
+        innerRadius={7.85}
+        baseY={0.55}
+        rows={9}
+        color="#285873"
+        standAngle={stand.angle}
+        selectedTier={selectedTier}
+        onSelectStand={selectThisStand}
+        onSelectTier={onSelectTier}
+        isStandSelected={isStandSelected}
+      />
+
+      {/* MIDDLE TIER */}
+
+      <SeatingTier
+        name="Middle Stand"
+        tierId="middle"
+        innerRadius={9.45}
+        baseY={1.55}
+        rows={9}
+        color="#7c3048"
+        standAngle={stand.angle}
+        selectedTier={selectedTier}
+        onSelectStand={selectThisStand}
+        onSelectTier={onSelectTier}
+        isStandSelected={isStandSelected}
+      />
+
+      {/* UPPER TIER */}
+
+      <SeatingTier
+        name="Upper Stand"
+        tierId="upper"
+        innerRadius={10.95}
+        baseY={2.60}
+        rows={9}
+        color="#304568"
+        standAngle={stand.angle}
+        selectedTier={selectedTier}
+        onSelectStand={selectThisStand}
+        onSelectTier={onSelectTier}
+        isStandSelected={isStandSelected}
+      />
+
+      {/* VIP PAVILION */}
+
+      <SeatingTier
+        name="VIP Pavilion"
+        tierId="vip"
+        innerRadius={12.40}
+        baseY={3.65}
+        rows={6}
+        radialStep={0.12}
+        color="#a17c43"
+        standAngle={stand.angle}
+        selectedTier={selectedTier}
+        onSelectStand={selectThisStand}
+        onSelectTier={onSelectTier}
+        isStandSelected={isStandSelected}
+      />
+
+      {/* STAND SIGNAGE */}
+
+      <StandSign
+        name={stand.name}
+        angle={stand.angle}
+        onSelect={selectThisStand}
+      />
     </group>
   )
 }
@@ -516,55 +716,30 @@ function StandSignage() {
 // COMPLETE SEATING BOWL
 // ==========================================
 
-function SeatingBowl() {
+function SeatingBowl({
+  selectedStand = null,
+  selectedTier = null,
+  onSelectStand = () => {},
+  onSelectTier = () => {},
+}) {
+  const visibleStands = selectedStand
+    ? STANDS.filter(
+        (stand) => stand.id === selectedStand
+      )
+    : STANDS
+
   return (
     <group>
-
-      {/* LOWER GENERAL STAND */}
-
-      <SeatingTier
-        name="Lower Stand"
-        innerRadius={7.85}
-        baseY={0.55}
-        rows={9}
-        color="#285873"
-      />
-
-      {/* MIDDLE STAND */}
-
-      <SeatingTier
-        name="Middle Stand"
-        innerRadius={9.45}
-        baseY={1.55}
-        rows={9}
-        color="#7c3048"
-      />
-
-      {/* UPPER STAND */}
-
-      <SeatingTier
-        name="Upper Stand"
-        innerRadius={10.95}
-        baseY={2.60}
-        rows={9}
-        color="#304568"
-      />
-
-      {/* VIP PAVILION */}
-
-      <SeatingTier
-        name="VIP Pavilion"
-        innerRadius={12.40}
-        baseY={3.65}
-        rows={6}
-        radialStep={0.12}
-        color="#a17c43"
-      />
-
-      {/* RAISED STAND HOARDINGS */}
-
-      <StandSignage />
-
+      {visibleStands.map((stand) => (
+        <CricketStand
+          key={stand.id}
+          stand={stand}
+          selectedTier={selectedTier}
+          isStandSelected={selectedStand === stand.id}
+          onSelectStand={onSelectStand}
+          onSelectTier={onSelectTier}
+        />
+      ))}
     </group>
   )
 }
