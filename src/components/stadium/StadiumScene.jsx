@@ -1,11 +1,13 @@
-import { Canvas } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
+
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 
 import * as THREE from 'three'
 
 import CricketField from './CricketField'
 import FieldDetails from './FieldDetails'
-import SeatingBowl from './SeatingBowl'
+import SeatingBowl, { STANDS } from './SeatingBowl'
 import VIPHospitality from './VIPHospitality'
 import StadiumScoreboard from './StadiumScoreboard'
 import StadiumExterior from './StadiumExterior'
@@ -13,6 +15,124 @@ import StadiumRoof from './StadiumRoof'
 import StadiumLights from './StadiumLights'
 
 import ApproachRoad from './environment/ApproachRoad'
+
+// ==========================================
+// CAMERA RIG
+// ==========================================
+
+function CameraRig({ selectedStand, controlsRef }) {
+  const { camera } = useThree()
+
+  const isAnimating = useRef(false)
+
+  const targetPosition = useRef(
+    new THREE.Vector3(23, 17, 25)
+  )
+
+  const targetLookAt = useRef(
+    new THREE.Vector3(0, 1.5, 0)
+  )
+
+  useEffect(() => {
+    const controls = controlsRef.current
+
+    if (selectedStand) {
+      const stand = STANDS.find(
+        (item) => item.id === selectedStand
+      )
+
+      if (!stand) return
+
+      const angle = stand.angle
+
+      // Camera stays INSIDE the stadium,
+      // facing the selected stand.
+
+      targetPosition.current.set(
+        -Math.cos(angle) * 6.5,
+        8.5,
+        -Math.sin(angle) * 6.5
+      )
+
+      // Look directly towards the selected tiers.
+
+      targetLookAt.current.set(
+        Math.cos(angle) * 10.4,
+        3.1,
+        Math.sin(angle) * 10.4
+      )
+
+    } else {
+      // Return to complete stadium overview.
+
+      targetPosition.current.set(23, 17, 25)
+
+      targetLookAt.current.set(0, 1.5, 0)
+    }
+
+    // Start camera movement.
+
+    isAnimating.current = true
+
+    if (controls) {
+      controls.enabled = false
+    }
+
+  }, [selectedStand, controlsRef])
+
+  useFrame((_, delta) => {
+    if (!isAnimating.current) return
+
+    const controls = controlsRef.current
+
+    if (!controls) return
+
+    // Smooth camera movement.
+
+    const smoothness = 1 - Math.exp(-2.2 * delta)
+
+    camera.position.lerp(
+      targetPosition.current,
+      smoothness
+    )
+
+    controls.target.lerp(
+      targetLookAt.current,
+      smoothness
+    )
+
+    controls.update()
+
+    // Check whether the camera has reached its destination.
+
+    const positionDistance = camera.position.distanceTo(
+      targetPosition.current
+    )
+
+    const targetDistance = controls.target.distanceTo(
+      targetLookAt.current
+    )
+
+    if (
+      positionDistance < 0.035 &&
+      targetDistance < 0.035
+    ) {
+      camera.position.copy(targetPosition.current)
+
+      controls.target.copy(targetLookAt.current)
+
+      controls.update()
+
+      // Stop animation and return control to the user.
+
+      isAnimating.current = false
+
+      controls.enabled = true
+    }
+  })
+
+  return null
+}
 
 // ==========================================
 // STADIUM MODEL
@@ -94,6 +214,8 @@ function StadiumScene({
   onSelectStand,
   onSelectTier,
 }) {
+  const controlsRef = useRef()
+
   return (
     <Canvas
       shadows
@@ -117,15 +239,21 @@ function StadiumScene({
         onSelectTier={onSelectTier}
       />
 
+      <CameraRig
+        selectedStand={selectedStand}
+        controlsRef={controlsRef}
+      />
+
       <OrbitControls
+        ref={controlsRef}
         makeDefault
         enablePan={false}
         enableDamping
         dampingFactor={0.06}
-        minDistance={15}
-        maxDistance={42}
-        minPolarAngle={0.25}
-        maxPolarAngle={1.4}
+        minDistance={7}
+        maxDistance={38}
+        minPolarAngle={0.2}
+        maxPolarAngle={1.45}
         target={[0, 1.5, 0]}
       />
 

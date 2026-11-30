@@ -374,29 +374,44 @@ function SeatingTier({
     standAngle + Math.PI / 6,
   ]
 
-  const handleStandClick = (event) => {
-    event.stopPropagation()
-    onSelectStand?.()
-  }
+  // ==========================================
+  // TIER CLICK HANDLER
+  // ==========================================
 
   const handleTierClick = (event) => {
-  event.stopPropagation()
+    event.stopPropagation()
 
-  if (!isStandSelected) {
-    onSelectStand?.()
-    return
+    // If no stand is selected, select this stand first.
+
+    if (!isStandSelected) {
+      onSelectStand?.()
+      return
+    }
+
+    // Otherwise, select the tier.
+
+    onSelectTier?.(tierId)
   }
 
-  onSelectTier?.(tierId)
-}
+  const handlePointerOver = () => {
+    document.body.style.cursor = 'pointer'
+  }
+
+  const handlePointerOut = () => {
+    document.body.style.cursor = 'auto'
+  }
 
   const isSelected = selectedTier === tierId
 
   return (
     <group>
-      {/* CONCRETE SEATING PLATFORMS */}
+
+      {/* ======================================
+          CONCRETE SEATING PLATFORMS
+      ====================================== */}
 
       {Array.from({ length: rows }, (_, row) => {
+
         const radius =
           innerRadius + (row + 1) * radialStep
 
@@ -412,14 +427,8 @@ function SeatingTier({
             position={[0, y + 0.025, 0]}
             scale={[radius, radius, 1]}
             receiveShadow
-            onClick={handleTierClick}
-            onPointerOver={() => {
-              document.body.style.cursor = 'pointer'
-            }}
-            onPointerOut={() => {
-              document.body.style.cursor = 'auto'
-            }}
           >
+
             <ringGeometry
               args={[
                 innerRatio,
@@ -438,11 +447,15 @@ function SeatingTier({
               roughness={0.92}
               side={THREE.DoubleSide}
             />
+
           </mesh>
         )
       })}
 
-      {/* INDIVIDUAL SEATS */}
+
+      {/* ======================================
+          INDIVIDUAL SEATS
+      ====================================== */}
 
       <TierSeats
         innerRadius={innerRadius}
@@ -454,7 +467,48 @@ function SeatingTier({
         standAngle={standAngle}
       />
 
-      {/* REAR CONCRETE FASCIA */}
+
+      {/* ======================================
+          FULL TIER CLICK DETECTION
+      ====================================== */}
+
+      <mesh
+        position={[
+          0,
+          baseY + rows * rowRise + 0.32,
+          0,
+        ]}
+        rotation={[-Math.PI / 2, 0, 0]}
+        onClick={handleTierClick}
+        onPointerOver={handlePointerOver}
+        onPointerOut={handlePointerOut}
+      >
+
+        <ringGeometry
+          args={[
+            innerRadius,
+            outerRadius,
+            180,
+            1,
+            -(standAngle + STAND_ANGLE_WIDTH),
+            STAND_ANGLE_WIDTH * 2,
+          ]}
+        />
+
+        <meshBasicMaterial
+          transparent
+          opacity={0}
+          colorWrite={false}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+        />
+
+      </mesh>
+
+
+      {/* ======================================
+          REAR CONCRETE FASCIA
+      ====================================== */}
 
       <mesh
         position={[
@@ -468,6 +522,7 @@ function SeatingTier({
           outerRadius,
         ]}
       >
+
         <cylinderGeometry
           args={[1, 1, 0.48, 180, 1, true]}
         />
@@ -478,11 +533,16 @@ function SeatingTier({
           metalness={0.18}
           side={THREE.DoubleSide}
         />
+
       </mesh>
 
-      {/* RADIAL STAIRCASES */}
+
+      {/* ======================================
+          RADIAL STAIRCASES
+      ====================================== */}
 
       {staircaseAngles.map((angle, index) => (
+
         <RadialStaircase
           key={`${name}-staircase-${index}`}
           angle={angle}
@@ -492,11 +552,12 @@ function SeatingTier({
           radialStep={radialStep}
           rowRise={rowRise}
         />
+
       ))}
+
     </group>
   )
 }
-
 
 // ==========================================
 // PREMIUM CRICKETER STAND SIGNAGE
