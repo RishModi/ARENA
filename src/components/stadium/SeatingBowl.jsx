@@ -126,50 +126,80 @@ function TierSeats({
   ])
 
   useLayoutEffect(() => {
-    if (!seatRef.current || !backRef.current) return
+  if (!seatRef.current || !backRef.current) return
 
-    const seatObject = new THREE.Object3D()
-    const backObject = new THREE.Object3D()
+  const seatObject = new THREE.Object3D()
+  const backObject = new THREE.Object3D()
 
-    seats.forEach((seat, index) => {
-      const rotation = -seat.angle - Math.PI / 2
+  const normalColor = new THREE.Color(
+    highlighted ? '#FFF1C2' : color
+  )
 
-      seatObject.position.set(
-        seat.x,
-        seat.y + 0.10,
-        seat.z
-      )
+  const selectedColor = new THREE.Color('#800020')
 
-      seatObject.rotation.set(0, rotation, 0)
-      seatObject.updateMatrix()
+  seats.forEach((seat, index) => {
+    const rotation = -seat.angle - Math.PI / 2
 
-      seatRef.current.setMatrixAt(
-        index,
-        seatObject.matrix
-      )
+    // SEAT POSITION
 
-      backObject.position.set(
-        seat.x,
-        seat.y + 0.22,
-        seat.z
-      )
+    seatObject.position.set(
+      seat.x,
+      seat.y + 0.10,
+      seat.z
+    )
 
-      backObject.rotation.set(0, rotation, 0)
-      backObject.translateZ(-0.10)
-      backObject.updateMatrix()
+    seatObject.rotation.set(0, rotation, 0)
+    seatObject.updateMatrix()
 
-      backRef.current.setMatrixAt(
-        index,
-        backObject.matrix
-      )
-    })
+    seatRef.current.setMatrixAt(
+      index,
+      seatObject.matrix
+    )
 
-    seatRef.current.instanceMatrix.needsUpdate = true
-    backRef.current.instanceMatrix.needsUpdate = true
+    // SEAT BACK POSITION
 
-    seatRef.current.computeBoundingSphere()
-    backRef.current.computeBoundingSphere()
-  }, [seats])
+    backObject.position.set(
+      seat.x,
+      seat.y + 0.22,
+      seat.z
+    )
+
+    backObject.rotation.set(0, rotation, 0)
+    backObject.translateZ(-0.10)
+    backObject.updateMatrix()
+
+    backRef.current.setMatrixAt(
+      index,
+      backObject.matrix
+    )
+
+    // INDIVIDUAL SEAT COLOUR
+
+    const isSelected = selectedSeat?.id === seat.id
+
+    const instanceColor = isSelected
+      ? selectedColor
+      : normalColor
+
+    seatRef.current.setColorAt(index, instanceColor)
+    backRef.current.setColorAt(index, instanceColor)
+  })
+
+  seatRef.current.instanceMatrix.needsUpdate = true
+  backRef.current.instanceMatrix.needsUpdate = true
+
+  if (seatRef.current.instanceColor) {
+    seatRef.current.instanceColor.needsUpdate = true
+  }
+
+  if (backRef.current.instanceColor) {
+    backRef.current.instanceColor.needsUpdate = true
+  }
+
+  seatRef.current.computeBoundingSphere()
+  backRef.current.computeBoundingSphere()
+
+}, [seats, highlighted, selectedSeat?.id, color])
 
   const handleSeatClick = (event) => {
     event.stopPropagation()
@@ -187,7 +217,6 @@ function TierSeats({
     })
   }
 
-  const seatColor = highlighted ? '#FFF1C2' : color
 
   return (
     <group>
@@ -206,7 +235,7 @@ function TierSeats({
         <boxGeometry args={[0.28, 0.075, 0.24]} />
 
         <meshStandardMaterial
-          color={seatColor}
+          color="#ffffff"
           roughness={0.82}
           metalness={0}
           emissive={highlighted ? '#c58b32' : '#000000'}
@@ -229,7 +258,7 @@ function TierSeats({
         <boxGeometry args={[0.28, 0.22, 0.06]} />
 
         <meshStandardMaterial
-          color={seatColor}
+          color="#ffffff"
           roughness={0.82}
           metalness={0}
           emissive={highlighted ? '#c58b32' : '#000000'}

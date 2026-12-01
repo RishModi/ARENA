@@ -9,6 +9,8 @@ import {
   Check,
   Crown,
   ChevronRight,
+  Armchair,
+  MapPin,
 } from 'lucide-react'
 
 import matches from '../data/matches'
@@ -124,6 +126,28 @@ function Stadium() {
   const resetTierSelection = () => {
     setSelectedTier(null)
     setSelectedSeat(null)
+  }
+
+  const resetSeatSelection = () => {
+    setSelectedSeat(null)
+  }
+
+  // ==========================================
+  // CONTINUE TO BOOKING
+  // ==========================================
+
+  const handleContinueToBooking = () => {
+    if (!selectedSeat || !activeStand || !activeTier) return
+
+    navigate(`/booking/${id}`, {
+      state: {
+        match,
+        category,
+        stand: activeStand,
+        tier: activeTier,
+        seat: selectedSeat,
+      },
+    })
   }
 
   // ==========================================
@@ -297,6 +321,307 @@ function Stadium() {
               })}
 
             </div>
+
+          </section>
+
+        )}
+
+
+        {/* ======================================
+            SELECTED SEAT INFORMATION PANEL
+        ====================================== */}
+
+        {selectedSeat && activeStand && activeTier && (
+
+          <section
+            className="arena-seat-panel"
+            style={{
+              position: 'absolute',
+              right: '24px',
+              bottom: '24px',
+              zIndex: 20,
+              width: '270px',
+              padding: '17px',
+              borderRadius: '16px',
+              background: 'rgba(15, 17, 22, 0.92)',
+              backdropFilter: 'blur(24px)',
+              WebkitBackdropFilter: 'blur(24px)',
+              border: '1px solid rgba(201, 169, 110, 0.3)',
+              boxShadow: '0 20px 60px rgba(0, 0, 0, 0.4)',
+              color: '#f5f0e8',
+            }}
+          >
+
+            {/* PANEL HEADER */}
+
+            <div
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                marginBottom: '20px',
+              }}
+            >
+
+              <div>
+                <span
+                  className="section-eyebrow"
+                  style={{ color: '#c9a96e' }}
+                >
+                  STEP 03 — YOUR SEAT
+                </span>
+
+                <h2
+                  style={{
+                    fontSize: '18px',
+                    marginTop: '7px',
+                    marginBottom: 0,
+                  }}
+                >
+                  Seat Selected.
+                </h2>
+              </div>
+
+              <div
+                style={{
+                  width: '38px',
+                  height: '38px',
+                  borderRadius: '12px',
+                  display: 'grid',
+                  placeItems: 'center',
+                  background: 'rgba(128, 0, 32, 0.2)',
+                  border: '1px solid rgba(128, 0, 32, 0.7)',
+                  color: '#e7a0ad',
+                }}
+              >
+                <Armchair size={20} />
+              </div>
+
+            </div>
+
+
+            {/* MATCH DETAILS */}
+
+            <div
+              style={{
+                padding: '13px',
+                borderRadius: '12px',
+                background: 'rgba(255, 255, 255, 0.045)',
+                marginBottom: '18px',
+              }}
+            >
+
+              <span
+                style={{
+                  fontSize: '10px',
+                  letterSpacing: '1.5px',
+                  color: '#a49b8e',
+                }}
+              >
+                MATCH
+              </span>
+
+              <p
+                style={{
+                  margin: '6px 0 0',
+                  fontSize: '14px',
+                  fontWeight: 600,
+                }}
+              >
+                {match.teamNames[0]} vs {match.teamNames[1]}
+              </p>
+
+            </div>
+
+
+            {/* SEAT DETAILS */}
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '9px',
+                marginBottom: '15px',
+              }}
+            >
+              <MapPin size={17} color="#c9a96e" />
+
+              <span style={{ fontSize: '13px', color: '#c9a96e' }}>
+                {activeStand.name}
+              </span>
+            </div>
+
+
+            <div
+              style={{
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: '10px',
+                marginBottom: '18px',
+              }}
+            >
+
+              <div
+                style={{
+                  padding: '13px',
+                  borderRadius: '12px',
+                  background: 'rgba(255, 255, 255, 0.045)',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '10px',
+                    color: '#a49b8e',
+                    letterSpacing: '1px',
+                  }}
+                >
+                  TIER
+                </span>
+
+                <h3
+                  style={{
+                    fontSize: '15px',
+                    margin: '7px 0 0',
+                  }}
+                >
+                  {activeTier.name}
+                </h3>
+              </div>
+
+
+              <div
+                style={{
+                  padding: '13px',
+                  borderRadius: '12px',
+                  background: 'rgba(255, 255, 255, 0.045)',
+                }}
+              >
+                <span
+                  style={{
+                    fontSize: '10px',
+                    color: '#a49b8e',
+                    letterSpacing: '1px',
+                  }}
+                >
+                  ROW
+                </span>
+
+                <h3
+                  style={{
+                    fontSize: '15px',
+                    margin: '7px 0 0',
+                  }}
+                >
+                  {String(selectedSeat.row).padStart(2, '0')}
+                </h3>
+              </div>
+
+
+              <div
+                style={{
+                  gridColumn: '1 / -1',
+                  padding: '15px',
+                  borderRadius: '12px',
+                  background: 'rgba(128, 0, 32, 0.12)',
+                  border: '1px solid rgba(128, 0, 32, 0.4)',
+                }}
+              >
+
+                <span
+                  style={{
+                    fontSize: '10px',
+                    color: '#d7a1ac',
+                    letterSpacing: '1.5px',
+                  }}
+                >
+                  SEAT NUMBER
+                </span>
+
+                <h2
+                  style={{
+                    fontSize: '22px',
+                    margin: '5px 0 0',
+                    color: '#e7a0ad',
+                  }}
+                >
+                  {String(selectedSeat.seat).padStart(3, '0')}
+                </h2>
+
+              </div>
+
+            </div>
+
+
+            {/* SELECTION STATUS */}
+
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '12px',
+                color: '#9bd5b2',
+                marginBottom: '18px',
+              }}
+            >
+              <Check size={15} />
+              Your seat is selected
+            </div>
+
+
+            {/* CHANGE SEAT */}
+
+            <button
+              onClick={resetSeatSelection}
+              style={{
+                width: '100%',
+                padding: '9px',
+                borderRadius: '10px',
+                background: 'transparent',
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+                color: '#e5dfd5',
+                cursor: 'pointer',
+                fontSize: '13px',
+                marginBottom: '10px',
+              }}
+            >
+              <RotateCcw
+                size={14}
+                style={{
+                  verticalAlign: 'middle',
+                  marginRight: '8px',
+                }}
+              />
+              Change Seat
+            </button>
+
+
+            {/* CONTINUE TO BOOKING */}
+
+            <button
+              onClick={handleContinueToBooking}
+              style={{
+                width: '100%',
+                padding: '10px',
+                borderRadius: '10px',
+                background: 'linear-gradient(135deg, #d5b77c, #a98952)',
+                border: 'none',
+                color: '#17130d',
+                cursor: 'pointer',
+                fontSize: '13px',
+                fontWeight: 700,
+                letterSpacing: '0.4px',
+              }}
+            >
+              Continue to Booking
+              <ChevronRight
+                size={16}
+                style={{
+                  verticalAlign: 'middle',
+                  marginLeft: '8px',
+                }}
+              />
+            </button>
 
           </section>
 
