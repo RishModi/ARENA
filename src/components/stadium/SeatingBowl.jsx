@@ -63,6 +63,9 @@ function TierSeats({
   color,
   standAngle,
   highlighted = false,
+  onTierClick,
+  onTierPointerOver,
+  onTierPointerOut,
   seatsPerRow = 180,
 }) {
   const seatRef = useRef(null)
@@ -172,6 +175,9 @@ function TierSeats({
         castShadow
         receiveShadow
         frustumCulled={false}
+        onClick={onTierClick}
+        onPointerOver={onTierPointerOver}
+        onPointerOut={onTierPointerOut}
       >
         <boxGeometry args={[0.28, 0.075, 0.24]} />
 
@@ -191,6 +197,9 @@ function TierSeats({
         args={[null, null, seats.length]}
         castShadow
         frustumCulled={false}
+        onClick={onTierClick}
+        onPointerOver={onTierPointerOver}
+        onPointerOut={onTierPointerOut}
       >
         <boxGeometry args={[0.28, 0.22, 0.06]} />
 
@@ -198,8 +207,8 @@ function TierSeats({
           color={seatColor}
           roughness={0.55}
           metalness={highlighted ? 0.28 : 0.04}
-          emissive={highlighted ? '#8a642c' : '#000000'}
-          emissiveIntensity={highlighted ? 0.35 : 0}
+          emissive={highlighted ? '#c58b32' : '#000000'}
+          emissiveIntensity={highlighted ? 0.65 : 0}
         />
       </instancedMesh>
     </group>
@@ -411,7 +420,9 @@ function SeatingTier({
   const isSelected = selectedTier === tierId
 
   return (
-    <group>
+    <group
+      position={[0, isSelected ? 0.2 : 0, 0]}
+    >
 
       {/* ======================================
           CONCRETE SEATING PLATFORMS
@@ -472,6 +483,9 @@ function SeatingTier({
         color={color}
         standAngle={standAngle}
         highlighted={isSelected}
+        onTierClick={handleTierClick}
+        onTierPointerOver={handlePointerOver}
+        onTierPointerOut={handlePointerOut}
       />
 
       {/* ======================================
