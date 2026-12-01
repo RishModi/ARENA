@@ -25,24 +25,28 @@ const TIERS = [
     name: 'Lower Tier',
     description: 'Closer to the action',
     icon: '01',
+    color: '#78D1B6',
   },
   {
     id: 'middle',
     name: 'Middle Tier',
     description: 'Balanced stadium view',
     icon: '02',
+    color: '#FF2800',
   },
   {
     id: 'upper',
     name: 'Upper Tier',
     description: 'Panoramic stadium view',
     icon: '03',
+    color: '#0FFF50',
   },
   {
     id: 'vip',
     name: 'VIP Pavilion',
     description: 'Premium hospitality experience',
     icon: 'VIP',
+    color: '#F8B500',
     premium: true,
   },
 ]
@@ -244,6 +248,10 @@ function Stadium() {
                     className={`arena-tier-card ${
                       isSelected ? 'active' : ''
                     } ${tier.premium ? 'premium' : ''}`}
+
+                    style={{
+                      '--tier-color': tier.color,
+                    }}
 
                     onClick={() => handleTierSelection(tier.id)}
                   >

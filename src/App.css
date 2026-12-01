@@ -1473,3 +1473,103 @@ input:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* =====================================================
+   ARENA — COLOUR-CODED TIER CARDS
+===================================================== */
+
+.arena-tier-card {
+  --tier-color: #c9a96e;
+
+  position: relative;
+  overflow: hidden;
+
+  border: 1px solid color-mix(
+    in srgb,
+    var(--tier-color) 38%,
+    transparent
+  );
+
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tier-color) 12%, #151416),
+    rgba(15, 14, 16, 0.92)
+  );
+
+  box-shadow:
+    inset 3px 0 0 var(--tier-color),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+/* Tier number */
+
+.arena-tier-card .arena-tier-number {
+  color: var(--tier-color);
+}
+
+/* Tier title */
+
+.arena-tier-card .arena-tier-card-content h3 {
+  color: var(--tier-color);
+}
+
+/* Footer */
+
+.arena-tier-card .arena-tier-card-footer {
+  color: var(--tier-color);
+}
+
+/* Hover */
+
+.arena-tier-card:hover {
+  transform: translateY(-2px);
+
+  border-color: var(--tier-color);
+
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tier-color) 20%, #151416),
+    rgba(15, 14, 16, 0.94)
+  );
+
+  box-shadow:
+    inset 3px 0 0 var(--tier-color),
+    0 0 16px color-mix(
+      in srgb,
+      var(--tier-color) 18%,
+      transparent
+    );
+}
+
+/* Selected tier */
+
+.arena-tier-card.active {
+  border-color: var(--tier-color);
+
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tier-color) 23%, #151416),
+    rgba(15, 14, 16, 0.94)
+  );
+
+  box-shadow:
+    inset 3px 0 0 var(--tier-color),
+    0 0 22px color-mix(
+      in srgb,
+      var(--tier-color) 25%,
+      transparent
+    );
+}
+
+/* Selected check indicator */
+
+.arena-tier-card.active .arena-tier-check {
+  color: #080609;
+  background: var(--tier-color);
+}
