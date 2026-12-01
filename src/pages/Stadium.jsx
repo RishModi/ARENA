@@ -58,6 +58,7 @@ function Stadium() {
 
   const [selectedStand, setSelectedStand] = useState(null)
   const [selectedTier, setSelectedTier] = useState(null)
+  const [selectedSeat, setSelectedSeat] = useState(null)
 
   const match = matches.find(
     (item) => item.id === Number(id)
@@ -80,6 +81,7 @@ function Stadium() {
   const handleStandSelection = (standId) => {
     setSelectedStand(standId)
     setSelectedTier(null)
+    setSelectedSeat(null)
   }
 
   // ==========================================
@@ -90,6 +92,19 @@ function Stadium() {
     if (!selectedStand) return
 
     setSelectedTier(tierId)
+    setSelectedSeat(null)
+  }
+
+  // ==========================================
+  // INDIVIDUAL SEAT SELECTION
+  // ==========================================
+
+  const handleSeatSelection = (seat) => {
+    if (!selectedStand || !selectedTier) return
+
+    setSelectedSeat(seat)
+
+    console.log('Selected Seat:', seat)
   }
 
   // ==========================================
@@ -99,10 +114,12 @@ function Stadium() {
   const resetStandSelection = () => {
     setSelectedStand(null)
     setSelectedTier(null)
+    setSelectedSeat(null)
   }
 
   const resetTierSelection = () => {
     setSelectedTier(null)
+    setSelectedSeat(null)
   }
 
   // ==========================================
@@ -130,9 +147,7 @@ function Stadium() {
   return (
     <main className="stadium-page">
 
-      {/* ======================================
-          HEADER
-      ====================================== */}
+      {/* HEADER */}
 
       <header className="stadium-header">
 
@@ -166,9 +181,7 @@ function Stadium() {
       </header>
 
 
-      {/* ======================================
-          3D STADIUM VIEWER
-      ====================================== */}
+      {/* 3D STADIUM VIEWER */}
 
       <section className="stadium-viewer">
 
@@ -177,8 +190,10 @@ function Stadium() {
           <StadiumScene
             selectedStand={selectedStand}
             selectedTier={selectedTier}
+            selectedSeat={selectedSeat}
             onSelectStand={handleStandSelection}
             onSelectTier={handleTierSelection}
+            onSelectSeat={handleSeatSelection}
           />
 
         </div>
@@ -191,9 +206,7 @@ function Stadium() {
       </section>
 
 
-      {/* ======================================
-          STAND SELECTION INFORMATION
-      ====================================== */}
+      {/* STAND SELECTION INFORMATION */}
 
       <section className="stadium-selection-info">
 
@@ -244,9 +257,7 @@ function Stadium() {
       </section>
 
 
-      {/* ======================================
-          TIER SELECTION PANEL
-      ====================================== */}
+      {/* TIER SELECTION PANEL */}
 
       {activeStand && (
 

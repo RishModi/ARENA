@@ -55,6 +55,8 @@ function getAngleDifference(angle, center) {
 // ==========================================
 
 function TierSeats({
+  standId,
+  tierId,
   innerRadius,
   baseY,
   radialStep,
@@ -63,6 +65,8 @@ function TierSeats({
   color,
   standAngle,
   highlighted = false,
+  selectedSeat = null,
+  onSelectSeat,
   onTierClick,
   onTierPointerOver,
   onTierPointerOut,
@@ -98,6 +102,9 @@ function TierSeats({
           radialStep / 2
 
         items.push({
+          id: `${standId}-${tierId}-r${String(row + 1).padStart(2, '0')}-s${String(seat + 1).padStart(3, '0')}`,
+          row: row + 1,
+          seat: seat + 1,
           x: Math.cos(angle) * radius,
           z: Math.sin(angle) * radius,
           y: baseY + row * rowRise,
@@ -163,6 +170,31 @@ function TierSeats({
     backRef.current.computeBoundingSphere()
   }, [seats])
 
+  const handleSeatClick = (event) => {
+  event.stopPropagation()
+
+  console.log('SEAT CLICK:', {
+    tierId,
+    instanceId: event.instanceId,
+    totalSeats: seats.length,
+  })
+
+  const seat = seats[event.instanceId]
+
+  if (!seat) {
+    console.log('Seat instance not found!')
+    return
+  }
+
+  onSelectSeat?.({
+    id: seat.id,
+    standId,
+    tierId,
+    row: seat.row,
+    seat: seat.seat,
+  })
+}
+
   const seatColor = highlighted ? '#FFF1C2' : color
 
   return (
@@ -175,7 +207,7 @@ function TierSeats({
         castShadow
         receiveShadow
         frustumCulled={false}
-        onClick={onTierClick}
+        onClick={handleSeatClick}
         onPointerOver={onTierPointerOver}
         onPointerOut={onTierPointerOut}
       >
@@ -198,7 +230,7 @@ function TierSeats({
         args={[null, null, seats.length]}
         castShadow
         frustumCulled={false}
-        onClick={onTierClick}
+        onClick={handleSeatClick}
         onPointerOver={onTierPointerOver}
         onPointerOut={onTierPointerOut}
       >
@@ -382,6 +414,9 @@ function SeatingTier({
   isStandSelected,
   onSelectStand,
   onSelectTier,
+  standId,
+  selectedSeat,
+  onSelectSeat,
 }) {
   const outerRadius =
     innerRadius + rows * radialStep
@@ -488,6 +523,10 @@ function SeatingTier({
         onTierClick={handleTierClick}
         onTierPointerOver={handlePointerOver}
         onTierPointerOut={handlePointerOut}
+        standId={standId}
+        tierId={tierId}
+        selectedSeat={selectedSeat}
+        onSelectSeat={onSelectSeat}
       />
 
       {/* ======================================
@@ -702,6 +741,8 @@ function CricketStand({
   isStandSelected,
   onSelectStand,
   onSelectTier,
+  selectedSeat,
+  onSelectSeat,
 }) {
   const selectThisStand = () => {
     onSelectStand(stand.id)
@@ -723,6 +764,9 @@ function CricketStand({
         onSelectStand={selectThisStand}
         onSelectTier={onSelectTier}
         isStandSelected={isStandSelected}
+        standId={stand.id}
+        selectedSeat={selectedSeat}
+        onSelectSeat={onSelectSeat}
       />
 
       {/* MIDDLE TIER */}
@@ -739,6 +783,9 @@ function CricketStand({
         onSelectStand={selectThisStand}
         onSelectTier={onSelectTier}
         isStandSelected={isStandSelected}
+        standId={stand.id}
+        selectedSeat={selectedSeat}
+        onSelectSeat={onSelectSeat}
       />
 
       {/* UPPER TIER */}
@@ -755,6 +802,9 @@ function CricketStand({
         onSelectStand={selectThisStand}
         onSelectTier={onSelectTier}
         isStandSelected={isStandSelected}
+        standId={stand.id}
+        selectedSeat={selectedSeat}
+        onSelectSeat={onSelectSeat}
       />
 
       {/* VIP PAVILION */}
@@ -772,6 +822,9 @@ function CricketStand({
         onSelectStand={selectThisStand}
         onSelectTier={onSelectTier}
         isStandSelected={isStandSelected}
+        standId={stand.id}
+        selectedSeat={selectedSeat}
+        onSelectSeat={onSelectSeat}
       />
 
       {/* STAND SIGNAGE */}
@@ -792,8 +845,10 @@ function CricketStand({
 function SeatingBowl({
   selectedStand = null,
   selectedTier = null,
+  selectedSeat = null,
   onSelectStand = () => {},
   onSelectTier = () => {},
+  onSelectSeat = () => {},
 }) {
   const visibleStands = selectedStand
     ? STANDS.filter(
@@ -811,6 +866,8 @@ function SeatingBowl({
           isStandSelected={selectedStand === stand.id}
           onSelectStand={onSelectStand}
           onSelectTier={onSelectTier}
+          selectedSeat={selectedSeat}
+          onSelectSeat={onSelectSeat}
         />
       ))}
     </group>

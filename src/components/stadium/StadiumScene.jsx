@@ -45,16 +45,11 @@ function CameraRig({ selectedStand, controlsRef }) {
 
       const angle = stand.angle
 
-      // Camera stays INSIDE the stadium,
-      // facing the selected stand.
-
       targetPosition.current.set(
         -Math.cos(angle) * 6.5,
         8.5,
         -Math.sin(angle) * 6.5
       )
-
-      // Look directly towards the selected tiers.
 
       targetLookAt.current.set(
         Math.cos(angle) * 10.4,
@@ -63,14 +58,10 @@ function CameraRig({ selectedStand, controlsRef }) {
       )
 
     } else {
-      // Return to complete stadium overview.
-
       targetPosition.current.set(23, 17, 25)
 
       targetLookAt.current.set(0, 1.5, 0)
     }
-
-    // Start camera movement.
 
     isAnimating.current = true
 
@@ -87,8 +78,6 @@ function CameraRig({ selectedStand, controlsRef }) {
 
     if (!controls) return
 
-    // Smooth camera movement.
-
     const smoothness = 1 - Math.exp(-2.2 * delta)
 
     camera.position.lerp(
@@ -102,8 +91,6 @@ function CameraRig({ selectedStand, controlsRef }) {
     )
 
     controls.update()
-
-    // Check whether the camera has reached its destination.
 
     const positionDistance = camera.position.distanceTo(
       targetPosition.current
@@ -123,8 +110,6 @@ function CameraRig({ selectedStand, controlsRef }) {
 
       controls.update()
 
-      // Stop animation and return control to the user.
-
       isAnimating.current = false
 
       controls.enabled = true
@@ -141,8 +126,10 @@ function CameraRig({ selectedStand, controlsRef }) {
 function StadiumModel({
   selectedStand,
   selectedTier,
+  selectedSeat,
   onSelectStand,
   onSelectTier,
+  onSelectSeat,
 }) {
   return (
     <>
@@ -183,8 +170,10 @@ function StadiumModel({
       <SeatingBowl
         selectedStand={selectedStand}
         selectedTier={selectedTier}
+        selectedSeat={selectedSeat}
         onSelectStand={onSelectStand}
         onSelectTier={onSelectTier}
+        onSelectSeat={onSelectSeat}
       />
 
       <VIPHospitality />
@@ -211,8 +200,10 @@ function StadiumModel({
 function StadiumScene({
   selectedStand,
   selectedTier,
+  selectedSeat,
   onSelectStand,
   onSelectTier,
+  onSelectSeat,
 }) {
   const controlsRef = useRef()
 
@@ -235,8 +226,10 @@ function StadiumScene({
       <StadiumModel
         selectedStand={selectedStand}
         selectedTier={selectedTier}
+        selectedSeat={selectedSeat}
         onSelectStand={onSelectStand}
         onSelectTier={onSelectTier}
+        onSelectSeat={onSelectSeat}
       />
 
       <CameraRig
