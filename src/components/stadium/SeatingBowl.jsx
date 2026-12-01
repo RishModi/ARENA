@@ -163,7 +163,7 @@ function TierSeats({
     backRef.current.computeBoundingSphere()
   }, [seats])
 
-  const seatColor = highlighted ? '#fff0c9' : color
+  const seatColor = highlighted ? '#FFF1C2' : color
 
   return (
     <group>
@@ -183,10 +183,11 @@ function TierSeats({
 
         <meshStandardMaterial
           color={seatColor}
-          roughness={0.55}
-          metalness={highlighted ? 0.28 : 0.04}
+          roughness={0.82}
+          metalness={0}
           emissive={highlighted ? '#c58b32' : '#000000'}
-          emissiveIntensity={highlighted ? 0.65 : 0}
+          emissiveIntensity={highlighted ? 0.5 : 0}
+          toneMapped={true}
         />
       </instancedMesh>
 
@@ -205,10 +206,11 @@ function TierSeats({
 
         <meshStandardMaterial
           color={seatColor}
-          roughness={0.55}
-          metalness={highlighted ? 0.28 : 0.04}
+          roughness={0.82}
+          metalness={0}
           emissive={highlighted ? '#c58b32' : '#000000'}
-          emissiveIntensity={highlighted ? 0.65 : 0}
+          emissiveIntensity={highlighted ? 0.5 : 0}
+          toneMapped={true}
         />
       </instancedMesh>
     </group>
@@ -715,7 +717,7 @@ function CricketStand({
         innerRadius={7.85}
         baseY={0.55}
         rows={9}
-        color="#285873"
+        color="#78D1B6"
         standAngle={stand.angle}
         selectedTier={selectedTier}
         onSelectStand={selectThisStand}
@@ -731,7 +733,7 @@ function CricketStand({
         innerRadius={9.45}
         baseY={1.55}
         rows={9}
-        color="#7c3048"
+        color="#FF2800"
         standAngle={stand.angle}
         selectedTier={selectedTier}
         onSelectStand={selectThisStand}
@@ -747,7 +749,7 @@ function CricketStand({
         innerRadius={10.95}
         baseY={2.60}
         rows={9}
-        color="#304568"
+        color="#0FFF50"
         standAngle={stand.angle}
         selectedTier={selectedTier}
         onSelectStand={selectThisStand}
@@ -764,7 +766,7 @@ function CricketStand({
         baseY={3.65}
         rows={6}
         radialStep={0.12}
-        color="#a17c43"
+        color="#F8B500"
         standAngle={stand.angle}
         selectedTier={selectedTier}
         onSelectStand={selectThisStand}
