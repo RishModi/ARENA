@@ -62,6 +62,7 @@ function TierSeats({
   rows,
   color,
   standAngle,
+  highlighted = false,
   seatsPerRow = 180,
 }) {
   const seatRef = useRef(null)
@@ -159,6 +160,8 @@ function TierSeats({
     backRef.current.computeBoundingSphere()
   }, [seats])
 
+  const seatColor = highlighted ? GOLD : color
+
   return (
     <group>
       {/* SEAT BASES */}
@@ -173,9 +176,11 @@ function TierSeats({
         <boxGeometry args={[0.28, 0.075, 0.24]} />
 
         <meshStandardMaterial
-          color={color}
-          roughness={0.68}
-          metalness={0.04}
+          color={seatColor}
+          roughness={0.55}
+          metalness={highlighted ? 0.28 : 0.04}
+          emissive={highlighted ? '#8a642c' : '#000000'}
+          emissiveIntensity={highlighted ? 0.35 : 0}
         />
       </instancedMesh>
 
@@ -190,14 +195,16 @@ function TierSeats({
         <boxGeometry args={[0.28, 0.22, 0.06]} />
 
         <meshStandardMaterial
-          color={color}
-          roughness={0.65}
+          color={seatColor}
+          roughness={0.55}
+          metalness={highlighted ? 0.28 : 0.04}
+          emissive={highlighted ? '#8a642c' : '#000000'}
+          emissiveIntensity={highlighted ? 0.35 : 0}
         />
       </instancedMesh>
     </group>
   )
 }
-
 
 // ==========================================
 // STADIUM STAIRCASE
@@ -346,7 +353,6 @@ function RadialStaircase({
   )
 }
 
-
 // ==========================================
 // COMPLETE SEATING TIER
 // ==========================================
@@ -381,19 +387,20 @@ function SeatingTier({
   const handleTierClick = (event) => {
     event.stopPropagation()
 
-    // If no stand is selected, select this stand first.
-
     if (!isStandSelected) {
       onSelectStand?.()
       return
     }
 
-    // Otherwise, select the tier.
-
     onSelectTier?.(tierId)
   }
 
-  const handlePointerOver = () => {
+  // ==========================================
+  // CURSOR HANDLERS
+  // ==========================================
+
+  const handlePointerOver = (event) => {
+    event.stopPropagation()
     document.body.style.cursor = 'pointer'
   }
 
@@ -411,7 +418,6 @@ function SeatingTier({
       ====================================== */}
 
       {Array.from({ length: rows }, (_, row) => {
-
         const radius =
           innerRadius + (row + 1) * radialStep
 
@@ -428,7 +434,6 @@ function SeatingTier({
             scale={[radius, radius, 1]}
             receiveShadow
           >
-
             <ringGeometry
               args={[
                 innerRatio,
@@ -447,11 +452,9 @@ function SeatingTier({
               roughness={0.92}
               side={THREE.DoubleSide}
             />
-
           </mesh>
         )
       })}
-
 
       {/* ======================================
           INDIVIDUAL SEATS
@@ -465,8 +468,8 @@ function SeatingTier({
         rows={rows}
         color={color}
         standAngle={standAngle}
+        highlighted={isSelected}
       />
-
 
       {/* ======================================
           FULL TIER CLICK DETECTION
@@ -483,7 +486,6 @@ function SeatingTier({
         onPointerOver={handlePointerOver}
         onPointerOut={handlePointerOut}
       >
-
         <ringGeometry
           args={[
             innerRadius,
@@ -502,9 +504,7 @@ function SeatingTier({
           depthWrite={false}
           side={THREE.DoubleSide}
         />
-
       </mesh>
-
 
       {/* ======================================
           REAR CONCRETE FASCIA
@@ -522,7 +522,6 @@ function SeatingTier({
           outerRadius,
         ]}
       >
-
         <cylinderGeometry
           args={[1, 1, 0.48, 180, 1, true]}
         />
@@ -533,16 +532,13 @@ function SeatingTier({
           metalness={0.18}
           side={THREE.DoubleSide}
         />
-
       </mesh>
-
 
       {/* ======================================
           RADIAL STAIRCASES
       ====================================== */}
 
       {staircaseAngles.map((angle, index) => (
-
         <RadialStaircase
           key={`${name}-staircase-${index}`}
           angle={angle}
@@ -552,7 +548,6 @@ function SeatingTier({
           radialStep={radialStep}
           rowRise={rowRise}
         />
-
       ))}
 
     </group>
@@ -678,7 +673,6 @@ function StandSign({
   )
 }
 
-
 // ==========================================
 // COMPLETE INDIVIDUAL STAND
 // ==========================================
@@ -771,7 +765,6 @@ function CricketStand({
     </group>
   )
 }
-
 
 // ==========================================
 // COMPLETE SEATING BOWL
