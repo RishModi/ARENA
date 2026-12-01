@@ -231,8 +231,14 @@ function Stadium() {
 
         {activeStand && (
 
-          <section className="arena-tier-section arena-tier-floating-panel">
-
+          <section
+            className="arena-tier-section arena-tier-floating-panel"
+            style={{
+              background: 'rgba(12, 12, 16, 0.12)',
+              backdropFilter: 'blur(3px)',
+              WebkitBackdropFilter: 'blur(3px)',
+            }}
+          >
             <div className="arena-tier-heading">
 
               <div>
@@ -337,15 +343,15 @@ function Stadium() {
             className="arena-seat-panel"
             style={{
               position: 'absolute',
-              right: '24px',
-              bottom: '24px',
+              left: '24px',
+              top: '24px',
               zIndex: 20,
               width: '270px',
               padding: '17px',
               borderRadius: '16px',
-              background: 'rgba(15, 17, 22, 0.92)',
-              backdropFilter: 'blur(24px)',
-              WebkitBackdropFilter: 'blur(24px)',
+              background: 'rgba(12, 12, 16, 0.12)',
+              backdropFilter: 'blur(3px)',
+              WebkitBackdropFilter: 'blur(3px)',
               border: '1px solid rgba(201, 169, 110, 0.3)',
               boxShadow: '0 20px 60px rgba(0, 0, 0, 0.4)',
               color: '#f5f0e8',
