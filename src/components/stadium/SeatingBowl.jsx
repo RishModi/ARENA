@@ -160,7 +160,7 @@ function TierSeats({
     backRef.current.computeBoundingSphere()
   }, [seats])
 
-  const seatColor = highlighted ? GOLD : color
+  const seatColor = highlighted ? '#fff0c9' : color
 
   return (
     <group>
@@ -179,8 +179,8 @@ function TierSeats({
           color={seatColor}
           roughness={0.55}
           metalness={highlighted ? 0.28 : 0.04}
-          emissive={highlighted ? '#8a642c' : '#000000'}
-          emissiveIntensity={highlighted ? 0.35 : 0}
+          emissive={highlighted ? '#c58b32' : '#000000'}
+          emissiveIntensity={highlighted ? 0.65 : 0}
         />
       </instancedMesh>
 
@@ -432,6 +432,9 @@ function SeatingTier({
             rotation={[-Math.PI / 2, 0, 0]}
             position={[0, y + 0.025, 0]}
             scale={[radius, radius, 1]}
+            onPointerOver={handlePointerOver}
+            onPointerOut={handlePointerOut}
+            onClick={handleTierClick}
             receiveShadow
           >
             <ringGeometry
