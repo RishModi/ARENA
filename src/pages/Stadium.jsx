@@ -198,6 +198,103 @@ function Stadium() {
 
         </div>
 
+
+        {/* FLOATING TIER SELECTION PANEL */}
+
+        {activeStand && (
+
+          <section className="arena-tier-section arena-tier-floating-panel">
+
+            <div className="arena-tier-heading">
+
+              <div>
+                <span className="section-eyebrow">
+                  STEP 02 — SELECT YOUR TIER
+                </span>
+
+                <h2>Choose Your View.</h2>
+
+                <p>
+                  {activeStand.name}
+                </p>
+              </div>
+
+              {activeTier && (
+                <button
+                  className="stadium-reset-btn"
+                  onClick={resetTierSelection}
+                >
+                  <RotateCcw size={15} />
+                  Change Tier
+                </button>
+              )}
+
+            </div>
+
+
+            <div className="arena-tier-grid">
+
+              {TIERS.map((tier) => {
+
+                const isSelected = selectedTier === tier.id
+
+                return (
+                  <button
+                    key={tier.id}
+                    className={`arena-tier-card ${
+                      isSelected ? 'active' : ''
+                    } ${tier.premium ? 'premium' : ''}`}
+
+                    onClick={() => handleTierSelection(tier.id)}
+                  >
+
+                    <div className="arena-tier-card-top">
+
+                      <span className="arena-tier-number">
+                        {tier.icon}
+                      </span>
+
+                      {tier.premium && (
+                        <Crown size={19} />
+                      )}
+
+                      {isSelected && (
+                        <span className="arena-tier-check">
+                          <Check size={15} />
+                        </span>
+                      )}
+
+                    </div>
+
+                    <div className="arena-tier-card-content">
+
+                      <h3>{tier.name}</h3>
+
+                      <p>{tier.description}</p>
+
+                    </div>
+
+                    <div className="arena-tier-card-footer">
+
+                      <span>
+                        {isSelected ? 'SELECTED' : 'EXPLORE TIER'}
+                      </span>
+
+                      <ChevronRight size={17} />
+
+                    </div>
+
+                  </button>
+                )
+              })}
+
+            </div>
+
+          </section>
+
+        )}
+
+
         <div className="stadium-viewer-label">
           <Sparkles size={16} />
           INTERACTIVE 3D VIEW
@@ -226,7 +323,7 @@ function Stadium() {
 
           <p>
             {activeStand
-              ? 'Choose your preferred seating tier below.'
+              ? 'Your seating tier selector is now inside the stadium view.'
               : 'Select Sachin, Virat, Rohit or Kapil Stand in the 3D stadium.'}
           </p>
 
@@ -255,102 +352,6 @@ function Stadium() {
         </div>
 
       </section>
-
-
-      {/* TIER SELECTION PANEL */}
-
-      {activeStand && (
-
-        <section className="arena-tier-section">
-
-          <div className="arena-tier-heading">
-
-            <div>
-              <span className="section-eyebrow">
-                STEP 02 — SELECT YOUR TIER
-              </span>
-
-              <h2>Choose Your View.</h2>
-
-              <p>
-                Select a seating tier inside {activeStand.name}.
-              </p>
-            </div>
-
-            {activeTier && (
-              <button
-                className="stadium-reset-btn"
-                onClick={resetTierSelection}
-              >
-                <RotateCcw size={16} />
-                Change Tier
-              </button>
-            )}
-
-          </div>
-
-
-          <div className="arena-tier-grid">
-
-            {TIERS.map((tier) => {
-
-              const isSelected = selectedTier === tier.id
-
-              return (
-                <button
-                  key={tier.id}
-                  className={`arena-tier-card ${
-                    isSelected ? 'active' : ''
-                  } ${tier.premium ? 'premium' : ''}`}
-
-                  onClick={() => handleTierSelection(tier.id)}
-                >
-
-                  <div className="arena-tier-card-top">
-
-                    <span className="arena-tier-number">
-                      {tier.icon}
-                    </span>
-
-                    {tier.premium && (
-                      <Crown size={19} />
-                    )}
-
-                    {isSelected && (
-                      <span className="arena-tier-check">
-                        <Check size={15} />
-                      </span>
-                    )}
-
-                  </div>
-
-                  <div className="arena-tier-card-content">
-
-                    <h3>{tier.name}</h3>
-
-                    <p>{tier.description}</p>
-
-                  </div>
-
-                  <div className="arena-tier-card-footer">
-
-                    <span>
-                      {isSelected ? 'SELECTED' : 'EXPLORE TIER'}
-                    </span>
-
-                    <ChevronRight size={17} />
-
-                  </div>
-
-                </button>
-              )
-            })}
-
-          </div>
-
-        </section>
-
-      )}
 
     </main>
   )

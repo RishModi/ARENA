@@ -67,7 +67,6 @@ function TierSeats({
   highlighted = false,
   selectedSeat = null,
   onSelectSeat,
-  onTierClick,
   onTierPointerOver,
   onTierPointerOut,
   seatsPerRow = 180,
@@ -122,6 +121,8 @@ function TierSeats({
     rows,
     seatsPerRow,
     standAngle,
+    standId,
+    tierId,
   ])
 
   useLayoutEffect(() => {
@@ -171,29 +172,20 @@ function TierSeats({
   }, [seats])
 
   const handleSeatClick = (event) => {
-  event.stopPropagation()
+    event.stopPropagation()
 
-  console.log('SEAT CLICK:', {
-    tierId,
-    instanceId: event.instanceId,
-    totalSeats: seats.length,
-  })
+    const seat = seats[event.instanceId]
 
-  const seat = seats[event.instanceId]
+    if (!seat) return
 
-  if (!seat) {
-    console.log('Seat instance not found!')
-    return
+    onSelectSeat?.({
+      id: seat.id,
+      standId,
+      tierId,
+      row: seat.row,
+      seat: seat.seat,
+    })
   }
-
-  onSelectSeat?.({
-    id: seat.id,
-    standId,
-    tierId,
-    row: seat.row,
-    seat: seat.seat,
-  })
-}
 
   const seatColor = highlighted ? '#FFF1C2' : color
 
@@ -345,9 +337,7 @@ function RadialStaircase({
                   ]}
                   castShadow
                 >
-                  <boxGeometry
-                    args={[0.045, railHeight, 0.045]}
-                  />
+                  <boxGeometry args={[0.045, railHeight, 0.045]} />
 
                   <meshStandardMaterial
                     color={GOLD}
@@ -426,10 +416,6 @@ function SeatingTier({
     standAngle + Math.PI / 6,
   ]
 
-  // ==========================================
-  // TIER CLICK HANDLER
-  // ==========================================
-
   const handleTierClick = (event) => {
     event.stopPropagation()
 
@@ -441,10 +427,6 @@ function SeatingTier({
     onSelectTier?.(tierId)
   }
 
-  // ==========================================
-  // CURSOR HANDLERS
-  // ==========================================
-
   const handlePointerOver = (event) => {
     event.stopPropagation()
     document.body.style.cursor = 'pointer'
@@ -454,16 +436,64 @@ function SeatingTier({
     document.body.style.cursor = 'auto'
   }
 
-  const isSelected = selectedTier === tierId
+    const isSelected = selectedTier === tierId
 
-  return (
-    <group
-      position={[0, isSelected ? 0.2 : 0, 0]}
-    >
+    // Exploded-view spacing for each tier
+    const EXPLODED_TIER_OFFSETS = {
+      lower: { radial: 3.4, vertical: 2.2 },
+      middle: { radial: 3.7, vertical: 2.2 },
+      upper: { radial: 4.0, vertical: 2.2 },
+      vip: { radial: 4.3, vertical: 1.8 },
+    }
 
-      {/* ======================================
-          CONCRETE SEATING PLATFORMS
-      ====================================== */}
+    const explodedOffset = EXPLODED_TIER_OFFSETS[tierId]
+
+    const radialOffset = isSelected
+      ? explodedOffset.radial
+      : 0
+
+    const verticalOffset = isSelected
+      ? explodedOffset.vertical
+      : 0
+
+    return (
+      <group
+        position={[
+          -Math.cos(standAngle) * radialOffset,
+          verticalOffset,
+          -Math.sin(standAngle) * radialOffset,
+          ]}
+        >
+
+      {/* EXPLODED TIER TITLE */}
+
+      {isSelected && (
+        <group
+          position={[
+            Math.cos(standAngle) * (outerRadius + 0.55),
+            baseY + rows * rowRise + 0.95,
+            Math.sin(standAngle) * (outerRadius + 0.55),
+          ]}
+          rotation={[0, -standAngle - Math.PI / 2, 0]}
+        >
+          <Text
+            fontSize={0.52}
+            maxWidth={6}
+            textAlign="center"
+            anchorX="center"
+            anchorY="middle"
+            letterSpacing={0.09}
+            color="#f3d7a0"
+            outlineWidth={0.012}
+            outlineColor="#8a642c"
+            frustumCulled={false}
+          >
+            {name.toUpperCase()}
+          </Text>
+        </group>
+      )}
+
+      {/* CONCRETE SEATING PLATFORMS */}
 
       {Array.from({ length: rows }, (_, row) => {
         const radius =
@@ -507,9 +537,7 @@ function SeatingTier({
         )
       })}
 
-      {/* ======================================
-          INDIVIDUAL SEATS
-      ====================================== */}
+      {/* INDIVIDUAL SEATS */}
 
       <TierSeats
         innerRadius={innerRadius}
@@ -520,7 +548,6 @@ function SeatingTier({
         color={color}
         standAngle={standAngle}
         highlighted={isSelected}
-        onTierClick={handleTierClick}
         onTierPointerOver={handlePointerOver}
         onTierPointerOut={handlePointerOut}
         standId={standId}
@@ -529,9 +556,7 @@ function SeatingTier({
         onSelectSeat={onSelectSeat}
       />
 
-      {/* ======================================
-          FULL TIER CLICK DETECTION
-      ====================================== */}
+      {/* FULL TIER CLICK DETECTION */}
 
       <mesh
         position={[
@@ -564,9 +589,7 @@ function SeatingTier({
         />
       </mesh>
 
-      {/* ======================================
-          REAR CONCRETE FASCIA
-      ====================================== */}
+      {/* REAR CONCRETE FASCIA */}
 
       <mesh
         position={[
@@ -592,9 +615,7 @@ function SeatingTier({
         />
       </mesh>
 
-      {/* ======================================
-          RADIAL STAIRCASES
-      ====================================== */}
+      {/* RADIAL STAIRCASES */}
 
       {staircaseAngles.map((angle, index) => (
         <RadialStaircase
@@ -607,7 +628,6 @@ function SeatingTier({
           rowRise={rowRise}
         />
       ))}
-
     </group>
   )
 }
