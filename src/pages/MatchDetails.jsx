@@ -66,7 +66,7 @@ function MatchDetails() {
   return (
     <main className="match-details-page">
 
-      <Link to="/events" className="back-link">
+      <Link to="/events" className="back-link arena-action-btn arena-action-btn--back">
         <ArrowLeft size={18} />
         Back to Events
       </Link>
@@ -180,7 +180,7 @@ function MatchDetails() {
                 </div>
 
                 <button
-                  className="category-select-btn"
+                  className="category-select-btn arena-action-btn arena-action-btn--secondary"
                   onClick={(event) => {
                     event.stopPropagation()
                     setSelectedCategory(category)
@@ -213,7 +213,7 @@ function MatchDetails() {
             </div>
 
             <button
-              className="stadium-continue-btn"
+              className="stadium-continue-btn arena-action-btn arena-action-btn--primary"
               onClick={handleContinue}
             >
               Explore 3D Stadium

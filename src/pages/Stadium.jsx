@@ -178,7 +178,10 @@ const handleEnterSeatView = () => {
 
         <p>Please select a ticket category first.</p>
 
-        <button onClick={() => navigate(`/match/${id}`)}>
+        <button
+          className="arena-action-btn arena-action-btn--secondary"
+          onClick={() => navigate(`/match/${id}`)}
+        >
           Back to Match
         </button>
       </main>
@@ -197,7 +200,7 @@ const handleEnterSeatView = () => {
       <header className="stadium-header">
 
         <button
-          className="stadium-back-btn"
+          className="stadium-back-btn arena-action-btn arena-action-btn--back"
           onClick={() => navigate(`/match/${id}`)}
         >
           <ArrowLeft size={18} />
@@ -275,7 +278,7 @@ const handleEnterSeatView = () => {
 
               {activeTier && (
                 <button
-                  className="stadium-reset-btn"
+                  className="stadium-reset-btn arena-action-btn arena-action-btn--quiet"
                   onClick={resetTierSelection}
                 >
                   <RotateCcw size={15} />
@@ -596,18 +599,7 @@ const handleEnterSeatView = () => {
 
             <button
               onClick={handleEnterSeatView}
-              style={{
-                width: '100%',
-                padding: '11px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #d5b77c, #a98952)',
-                border: 'none',
-                color: '#17130d',
-                cursor: 'pointer',
-                fontSize: '13px',
-                fontWeight: 700,
-                marginBottom: '10px',
-              }}
+              className="arena-action-btn arena-action-btn--primary arena-action-btn--full"
             >
               <Sparkles
                 size={15}
@@ -626,17 +618,7 @@ const handleEnterSeatView = () => {
 
             <button
               onClick={resetSeatSelection}
-              style={{
-                width: '100%',
-                padding: '9px',
-                borderRadius: '10px',
-                background: 'transparent',
-                border: '1px solid rgba(255, 255, 255, 0.15)',
-                color: '#e5dfd5',
-                cursor: 'pointer',
-                fontSize: '13px',
-                marginBottom: '10px',
-              }}
+              className="arena-action-btn arena-action-btn--secondary arena-action-btn--full"
             >
               <RotateCcw
                 size={14}
@@ -653,18 +635,7 @@ const handleEnterSeatView = () => {
 
             <button
               onClick={handleContinueToBooking}
-              style={{
-                width: '100%',
-                padding: '10px',
-                borderRadius: '10px',
-                background: 'linear-gradient(135deg, #d5b77c, #a98952)',
-                border: 'none',
-                color: '#17130d',
-                cursor: 'pointer',
-                fontSize: '13px',
-                fontWeight: 700,
-                letterSpacing: '0.4px',
-              }}
+              className="arena-action-btn arena-action-btn--primary arena-action-btn--full"
             >
               Continue to Booking
               <ChevronRight
