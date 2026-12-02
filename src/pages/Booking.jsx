@@ -165,12 +165,24 @@ function Booking() {
           </div>
 
           <button
+            className="booking-change-seat-btn"
+            onClick={() => navigate(`/match/${id}/stadium`, {
+                state: {
+                category,
+                },
+            })}
+            >
+            <Armchair size={17} />
+            Change Seat Selection
+            </button>
+
+            <button
             className="booking-confirm-btn"
             onClick={() => alert('Booking confirmation will be implemented next!')}
-          >
+            >
             Continue
             <ChevronRight size={18} />
-          </button>
+            </button>
 
           <p className="booking-note">
             Your selected seat details are ready for confirmation.
