@@ -6,6 +6,7 @@ import Home from './pages/Home'
 import Events from './pages/events'
 import MatchDetails from './pages/MatchDetails'
 import Stadium from './pages/Stadium'
+import Booking from './pages/Booking'
 
 function App() {
   const location = useLocation()
@@ -25,6 +26,7 @@ function App() {
         <Route path="/events" element={<Events />} />
         <Route path="/match/:id" element={<MatchDetails />} />
         <Route path="/match/:id/stadium" element={<Stadium />} />
+        <Route path="/booking/:id" element={<Booking />} />
       </Routes>
 
     </div>

@@ -1,0 +1,416 @@
+/* ==========================================
+   ARENA BOOKING PAGE
+========================================== */
+
+.booking-page {
+  min-height: 100vh;
+  padding: 45px 7%;
+  color: #f5f0e8;
+  background:
+    radial-gradient(
+      ellipse at 15% 10%,
+      rgba(151, 112, 55, 0.10),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at 90% 85%,
+      rgba(128, 0, 32, 0.08),
+      transparent 35%
+    ),
+    #090909;
+  font-family: 'DM Sans', sans-serif;
+}
+
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.booking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 55px;
+}
+
+.booking-back-btn {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 17px;
+  border: 1px solid rgba(201, 169, 110, 0.25);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  color: #e8dfd0;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.booking-back-btn:hover {
+  background: rgba(201, 169, 110, 0.12);
+  border-color: #c9a96e;
+  transform: translateX(-3px);
+}
+
+.booking-header > div:nth-child(2) {
+  flex: 1;
+}
+
+.booking-header > div:nth-child(2) span {
+  color: #c9a96e;
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 600;
+}
+
+.booking-header h1 {
+  margin: 8px 0 0;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+
+.booking-secure-badge {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 16px;
+  border: 1px solid rgba(155, 213, 178, 0.2);
+  border-radius: 30px;
+  background: rgba(155, 213, 178, 0.06);
+  color: #9bd5b2;
+  font-size: 12px;
+}
+
+
+/* ==========================================
+   MAIN LAYOUT
+========================================== */
+
+.booking-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 0.85fr;
+  gap: 28px;
+  max-width: 1250px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+
+/* ==========================================
+   GLASS CARDS
+========================================== */
+
+.booking-main-card,
+.booking-summary-card {
+  position: relative;
+  overflow: hidden;
+  padding: 35px;
+  border: 1px solid rgba(201, 169, 110, 0.17);
+  border-radius: 20px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.065),
+    rgba(255, 255, 255, 0.018)
+  );
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+  animation: bookingFadeIn 0.7s ease both;
+}
+
+.booking-main-card::before,
+.booking-summary-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 35px;
+  width: 75px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    #c9a96e,
+    transparent
+  );
+}
+
+.booking-summary-card {
+  animation-delay: 0.12s;
+}
+
+
+/* ==========================================
+   CARD HEADINGS
+========================================== */
+
+.booking-eyebrow {
+  display: inline-block;
+  color: #c9a96e;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+}
+
+.booking-main-card > h2,
+.booking-summary-card > h2 {
+  margin: 15px 0 5px;
+  font-family: 'Playfair Display', serif;
+  font-size: 30px;
+  font-weight: 500;
+  color: #f5f0e8;
+  line-height: 1.3;
+}
+
+.booking-category {
+  margin-top: 10px;
+  color: #b8aa96;
+  font-size: 14px;
+}
+
+
+/* ==========================================
+   DIVIDER
+========================================== */
+
+.booking-divider {
+  height: 1px;
+  margin: 28px 0;
+  background: linear-gradient(
+    90deg,
+    rgba(201, 169, 110, 0.35),
+    rgba(201, 169, 110, 0.04)
+  );
+}
+
+
+/* ==========================================
+   BOOKING DETAILS
+========================================== */
+
+.booking-detail {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  padding: 18px 15px;
+  margin-bottom: 9px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.025);
+  transition: 0.3s ease;
+}
+
+.booking-detail:hover {
+  border-color: rgba(201, 169, 110, 0.2);
+  background: rgba(201, 169, 110, 0.055);
+  transform: translateX(4px);
+}
+
+.booking-detail > svg {
+  flex-shrink: 0;
+  color: #c9a96e;
+}
+
+.booking-detail div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.booking-detail span {
+  color: #8e877d;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+.booking-detail strong {
+  color: #f1e9dc;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+
+/* ==========================================
+   BOOKING SUMMARY
+========================================== */
+
+.booking-summary-card > h2 {
+  margin-bottom: 30px;
+}
+
+.booking-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 21px;
+  font-size: 13px;
+}
+
+.booking-summary-row span {
+  color: #a79e91;
+}
+
+.booking-summary-row strong {
+  color: #eee5d8;
+  font-weight: 500;
+  text-align: right;
+}
+
+
+/* ==========================================
+   PRICE
+========================================== */
+
+.booking-total {
+  padding: 20px;
+  border: 1px solid rgba(201, 169, 110, 0.2);
+  border-radius: 14px;
+  background: rgba(201, 169, 110, 0.055);
+}
+
+.booking-total span {
+  color: #b6a991;
+  font-size: 12px;
+}
+
+.booking-total h2 {
+  margin: 10px 0 0;
+  color: #e2c48e;
+  font-family: 'Playfair Display', serif;
+  font-size: 35px;
+  font-weight: 500;
+}
+
+
+/* ==========================================
+   CONFIRM BUTTON
+========================================== */
+
+.booking-confirm-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 25px;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(
+    115deg,
+    #d9bd87,
+    #b38d52
+  );
+  color: #17130d;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(180, 140, 75, 0.15);
+  transition: 0.3s ease;
+}
+
+.booking-confirm-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 35px rgba(180, 140, 75, 0.3);
+  background: linear-gradient(
+    115deg,
+    #ebd4a5,
+    #c9a36a
+  );
+}
+
+.booking-confirm-btn:active {
+  transform: translateY(0);
+}
+
+.booking-note {
+  margin-top: 16px;
+  color: #827b71;
+  font-size: 11px;
+  line-height: 1.7;
+  text-align: center;
+}
+
+
+/* ==========================================
+   ANIMATIONS
+========================================== */
+
+@keyframes bookingFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* ==========================================
+   TABLET
+========================================== */
+
+@media (max-width: 900px) {
+  .booking-page {
+    padding: 35px 5%;
+  }
+
+  .booking-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-header {
+    margin-bottom: 35px;
+  }
+
+  .booking-summary-card {
+    animation-delay: 0s;
+  }
+}
+
+
+/* ==========================================
+   MOBILE
+========================================== */
+
+@media (max-width: 600px) {
+  .booking-page {
+    padding: 25px 18px;
+  }
+
+  .booking-header {
+    flex-wrap: wrap;
+    gap: 18px;
+  }
+
+  .booking-header > div:nth-child(2) {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .booking-secure-badge {
+    font-size: 10px;
+    padding: 9px 12px;
+  }
+
+  .booking-main-card,
+  .booking-summary-card {
+    padding: 24px 19px;
+    border-radius: 16px;
+  }
+
+  .booking-main-card > h2,
+  .booking-summary-card > h2 {
+    font-size: 25px;
+  }
+
+  .booking-total h2 {
+    font-size: 30px;
+  }
+}
