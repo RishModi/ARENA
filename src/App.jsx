@@ -13,14 +13,15 @@ function App() {
   const location = useLocation()
 
   // Hide navbar on the 3D stadium page
-  const isStadiumPage = /^\/match\/[^/]+\/stadium\/?$/.test(
-    location.pathname
-  )
+  const hideNavbar =
+    /^\/match\/[^/]+\/stadium\/?$/.test(location.pathname) ||
+    /^\/booking\/[^/]+\/?$/.test(location.pathname) ||
+    /^\/booking\/[^/]+\/confirmation\/?$/.test(location.pathname)
 
   return (
     <div className="app">
 
-      {!isStadiumPage && <Navbar />}
+      {!hideNavbar && <Navbar />}
 
       <Routes>
         <Route path="/" element={<Home />} />
