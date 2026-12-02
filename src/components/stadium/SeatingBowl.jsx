@@ -4,6 +4,8 @@ import {
   useRef,
 } from 'react'
 
+import { useFrame } from '@react-three/fiber'
+
 import * as THREE from 'three'
 import { Text } from '@react-three/drei'
 
@@ -436,6 +438,8 @@ function SeatingTier({
   standId,
   selectedSeat,
   onSelectSeat,
+  seatView = false,
+  onTierRestored = () => {},
 }) {
   const outerRadius =
     innerRadius + rows * radialStep
@@ -467,36 +471,98 @@ function SeatingTier({
 
     const isSelected = selectedTier === tierId
 
+    // ==========================================
+// TIER RESTORATION ANIMATION
+// ==========================================
+
+const tierGroupRef = useRef(null)
+const restorationNotifiedRef = useRef(false)
+
+const shouldExplode = isSelected && !seatView
+
+const EXPLODED_TIER_OFFSETS = {
+  lower: { radial: 3.4, vertical: 2.2 },
+  middle: { radial: 3.7, vertical: 2.2 },
+  upper: { radial: 4.0, vertical: 2.2 },
+  vip: { radial: 4.3, vertical: 1.8 },
+}
+
+const explodedOffset = EXPLODED_TIER_OFFSETS[tierId]
+
+const radialOffset = shouldExplode
+  ? explodedOffset.radial
+  : 0
+
+const verticalOffset = shouldExplode
+  ? explodedOffset.vertical
+  : 0
+
+// Set the original exploded position when selecting a tier.
+useLayoutEffect(() => {
+  if (!tierGroupRef.current) return
+
+  if (!seatView) {
+    tierGroupRef.current.position.set(
+      -Math.cos(standAngle) * radialOffset,
+      verticalOffset,
+      -Math.sin(standAngle) * radialOffset
+    )
+
+    restorationNotifiedRef.current = false
+  }
+}, [seatView, radialOffset, verticalOffset, standAngle])
+
+// Smoothly restore the selected tier.
+useFrame((_, delta) => {
+  if (!seatView || !isSelected || !tierGroupRef.current) return
+
+  const group = tierGroupRef.current
+
+  const smoothness = 1 - Math.exp(-5 * delta)
+
+  group.position.x = THREE.MathUtils.lerp(
+    group.position.x,
+    0,
+    smoothness
+  )
+
+  group.position.y = THREE.MathUtils.lerp(
+    group.position.y,
+    0,
+    smoothness
+  )
+
+  group.position.z = THREE.MathUtils.lerp(
+    group.position.z,
+    0,
+    smoothness
+  )
+
+  const distance = group.position.length()
+
+  if (
+    distance < 0.015 &&
+    !restorationNotifiedRef.current
+  ) {
+    group.position.set(0, 0, 0)
+
+    restorationNotifiedRef.current = true
+
+    onTierRestored?.()
+  }
+})
+
     // Exploded-view spacing for each tier
-    const EXPLODED_TIER_OFFSETS = {
-      lower: { radial: 3.4, vertical: 2.2 },
-      middle: { radial: 3.7, vertical: 2.2 },
-      upper: { radial: 4.0, vertical: 2.2 },
-      vip: { radial: 4.3, vertical: 1.8 },
-    }
+    
 
-    const explodedOffset = EXPLODED_TIER_OFFSETS[tierId]
-
-    const radialOffset = isSelected
-      ? explodedOffset.radial
-      : 0
-
-    const verticalOffset = isSelected
-      ? explodedOffset.vertical
-      : 0
+    
 
     return (
-      <group
-        position={[
-          -Math.cos(standAngle) * radialOffset,
-          verticalOffset,
-          -Math.sin(standAngle) * radialOffset,
-          ]}
-        >
+      <group ref={tierGroupRef}>
 
       {/* EXPLODED TIER TITLE */}
 
-      {isSelected && (
+      {shouldExplode && (
         <group
           position={[
             Math.cos(standAngle) * (outerRadius + 0.55),
@@ -792,6 +858,8 @@ function CricketStand({
   onSelectTier,
   selectedSeat,
   onSelectSeat,
+  seatView = false,
+  onTierRestored,
 }) {
   const selectThisStand = () => {
     onSelectStand(stand.id)
@@ -816,6 +884,8 @@ function CricketStand({
         standId={stand.id}
         selectedSeat={selectedSeat}
         onSelectSeat={onSelectSeat}
+        seatView={seatView}
+        onTierRestored={onTierRestored}
       />
 
       {/* MIDDLE TIER */}
@@ -835,6 +905,8 @@ function CricketStand({
         standId={stand.id}
         selectedSeat={selectedSeat}
         onSelectSeat={onSelectSeat}
+        seatView={seatView}
+        onTierRestored={onTierRestored}
       />
 
       {/* UPPER TIER */}
@@ -854,6 +926,8 @@ function CricketStand({
         standId={stand.id}
         selectedSeat={selectedSeat}
         onSelectSeat={onSelectSeat}
+        seatView={seatView}
+        onTierRestored={onTierRestored}
       />
 
       {/* VIP PAVILION */}
@@ -874,6 +948,8 @@ function CricketStand({
         standId={stand.id}
         selectedSeat={selectedSeat}
         onSelectSeat={onSelectSeat}
+        seatView={seatView}
+        onTierRestored={onTierRestored}
       />
 
       {/* STAND SIGNAGE */}
@@ -895,9 +971,11 @@ function SeatingBowl({
   selectedStand = null,
   selectedTier = null,
   selectedSeat = null,
+  seatView = false,
   onSelectStand = () => {},
   onSelectTier = () => {},
   onSelectSeat = () => {},
+  onTierRestored = () => {},
 }) {
   const visibleStands = selectedStand
     ? STANDS.filter(
@@ -917,6 +995,8 @@ function SeatingBowl({
           onSelectTier={onSelectTier}
           selectedSeat={selectedSeat}
           onSelectSeat={onSelectSeat}
+          seatView={seatView}
+          onTierRestored={onTierRestored}
         />
       ))}
     </group>

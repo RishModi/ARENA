@@ -1,6 +1,11 @@
 import { useEffect, useRef } from 'react'
 
-import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import {
+  Canvas,
+  useFrame,
+  useThree,
+} from '@react-three/fiber'
+
 import { OrbitControls } from '@react-three/drei'
 
 import * as THREE from 'three'
@@ -17,10 +22,51 @@ import StadiumLights from './StadiumLights'
 import ApproachRoad from './environment/ApproachRoad'
 
 // ==========================================
+// SEAT CONFIGURATION
+// ==========================================
+
+const SEAT_TIER_CONFIG = {
+  lower: {
+    innerRadius: 7.85,
+    baseY: 0.55,
+    radialStep: 0.13,
+    rowRise: 0.075,
+  },
+
+  middle: {
+    innerRadius: 9.45,
+    baseY: 1.55,
+    radialStep: 0.13,
+    rowRise: 0.075,
+  },
+
+  upper: {
+    innerRadius: 10.95,
+    baseY: 2.60,
+    radialStep: 0.13,
+    rowRise: 0.075,
+  },
+
+  vip: {
+    innerRadius: 12.40,
+    baseY: 3.65,
+    radialStep: 0.12,
+    rowRise: 0.075,
+  },
+}
+
+// ==========================================
 // CAMERA RIG
 // ==========================================
 
-function CameraRig({ selectedStand, controlsRef }) {
+function CameraRig({
+  selectedStand,
+  selectedTier,
+  selectedSeat,
+  seatView,
+  tierRestored,
+  controlsRef,
+}) {
   const { camera } = useThree()
 
   const isAnimating = useRef(false)
@@ -35,6 +81,71 @@ function CameraRig({ selectedStand, controlsRef }) {
 
   useEffect(() => {
     const controls = controlsRef.current
+
+    // ======================================
+    // SEAT VIEW CAMERA
+    // ======================================
+
+    if (seatView) {
+      if (
+        !tierRestored ||
+        !selectedSeat ||
+        !selectedTier
+      ) {
+        return
+      }
+
+      const tier = SEAT_TIER_CONFIG[selectedTier]
+
+      if (!tier) return
+
+      const seatAngle =
+        ((selectedSeat.seat - 1) / 180) *
+        Math.PI * 2
+
+      const seatRadius =
+        tier.innerRadius +
+        (selectedSeat.row - 1) * tier.radialStep +
+        tier.radialStep / 2
+
+      const seatX =
+        Math.cos(seatAngle) * seatRadius
+
+      const seatZ =
+        Math.sin(seatAngle) * seatRadius
+
+      const seatY =
+        tier.baseY +
+        (selectedSeat.row - 1) * tier.rowRise
+
+      // Camera eye position.
+
+      targetPosition.current.set(
+        seatX + Math.cos(seatAngle) * 0.12,
+        seatY + 1.05,
+        seatZ + Math.sin(seatAngle) * 0.12
+      )
+
+      // Initial viewing direction: cricket field.
+
+      targetLookAt.current.set(
+        seatX - Math.cos(seatAngle) * 12,
+        seatY + 0.85,
+        seatZ - Math.sin(seatAngle) * 12
+      )
+
+      isAnimating.current = true
+
+      if (controls) {
+        controls.enabled = false
+      }
+
+      return
+    }
+
+    // ======================================
+    // NORMAL STAND CAMERA
+    // ======================================
 
     if (selectedStand) {
       const stand = STANDS.find(
@@ -69,7 +180,18 @@ function CameraRig({ selectedStand, controlsRef }) {
       controls.enabled = false
     }
 
-  }, [selectedStand, controlsRef])
+  }, [
+    selectedStand,
+    selectedTier,
+    selectedSeat,
+    seatView,
+    tierRestored,
+    controlsRef,
+  ])
+
+  // ======================================
+  // CAMERA ANIMATION
+  // ======================================
 
   useFrame((_, delta) => {
     if (!isAnimating.current) return
@@ -78,27 +200,44 @@ function CameraRig({ selectedStand, controlsRef }) {
 
     if (!controls) return
 
-    const smoothness = 1 - Math.exp(-2.2 * delta)
+    const smoothness =
+      1 - Math.exp(-2.2 * delta)
 
     camera.position.lerp(
       targetPosition.current,
       smoothness
     )
 
-    controls.target.lerp(
-      targetLookAt.current,
-      smoothness
-    )
+    if (seatView) {
+      // Camera looks towards the field during transition.
+      camera.lookAt(targetLookAt.current)
 
-    controls.update()
+    } else {
+      controls.target.lerp(
+        targetLookAt.current,
+        smoothness
+      )
 
-    const positionDistance = camera.position.distanceTo(
-      targetPosition.current
-    )
+      controls.update()
+    }
 
-    const targetDistance = controls.target.distanceTo(
-      targetLookAt.current
-    )
+    const positionDistance =
+      camera.position.distanceTo(
+        targetPosition.current
+      )
+
+    const targetDistance = seatView
+      ? camera.getWorldDirection(
+          new THREE.Vector3()
+        ).angleTo(
+          targetLookAt.current
+            .clone()
+            .sub(camera.position)
+            .normalize()
+        )
+      : controls.target.distanceTo(
+          targetLookAt.current
+        )
 
     if (
       positionDistance < 0.035 &&
@@ -106,15 +245,183 @@ function CameraRig({ selectedStand, controlsRef }) {
     ) {
       camera.position.copy(targetPosition.current)
 
-      controls.target.copy(targetLookAt.current)
+      if (seatView) {
+        camera.lookAt(targetLookAt.current)
 
-      controls.update()
+        // OrbitControls must remain disabled.
+        controls.enabled = false
+
+      } else {
+        controls.target.copy(targetLookAt.current)
+
+        controls.update()
+
+        controls.enabled = true
+      }
 
       isAnimating.current = false
-
-      controls.enabled = true
     }
   })
+
+  return null
+}
+
+// ==========================================
+// 360° SEAT LOOK CONTROLS
+// ==========================================
+
+function SeatLookControls({ enabled }) {
+  const { camera, gl } = useThree()
+
+  useEffect(() => {
+    if (!enabled) return
+
+    const element = gl.domElement
+
+    let dragging = false
+
+    let previousX = 0
+    let previousY = 0
+
+    const sensitivity = 0.004
+
+    const previousTouchAction = element.style.touchAction
+
+    element.style.touchAction = 'none'
+
+    camera.rotation.order = 'YXZ'
+
+    // ======================================
+    // MOUSE / TOUCH DRAG
+    // ======================================
+
+    const handlePointerDown = (event) => {
+      if (event.button !== 0) return
+
+      dragging = true
+
+      previousX = event.clientX
+      previousY = event.clientY
+
+      element.setPointerCapture(event.pointerId)
+    }
+
+    const handlePointerMove = (event) => {
+      if (!dragging) return
+
+      const deltaX = event.clientX - previousX
+      const deltaY = event.clientY - previousY
+
+      previousX = event.clientX
+      previousY = event.clientY
+
+      camera.rotation.y -= deltaX * sensitivity
+
+      camera.rotation.x -= deltaY * sensitivity
+
+      camera.rotation.x = THREE.MathUtils.clamp(
+        camera.rotation.x,
+        -1.25,
+        1.25
+      )
+    }
+
+    const handlePointerUp = (event) => {
+      dragging = false
+
+      if (element.hasPointerCapture(event.pointerId)) {
+        element.releasePointerCapture(event.pointerId)
+      }
+    }
+
+    // ======================================
+    // TOUCHPAD SCROLL ROTATION
+    // ======================================
+
+    const handleWheel = (event) => {
+      event.preventDefault()
+
+      camera.rotation.y -= event.deltaX * 0.002
+
+      camera.rotation.x -= event.deltaY * 0.002
+
+      camera.rotation.x = THREE.MathUtils.clamp(
+        camera.rotation.x,
+        -1.25,
+        1.25
+      )
+    }
+
+    const handleContextMenu = (event) => {
+      event.preventDefault()
+    }
+
+    element.addEventListener(
+      'pointerdown',
+      handlePointerDown
+    )
+
+    element.addEventListener(
+      'pointermove',
+      handlePointerMove
+    )
+
+    element.addEventListener(
+      'pointerup',
+      handlePointerUp
+    )
+
+    element.addEventListener(
+      'pointercancel',
+      handlePointerUp
+    )
+
+    element.addEventListener(
+      'wheel',
+      handleWheel,
+      { passive: false }
+    )
+
+    element.addEventListener(
+      'contextmenu',
+      handleContextMenu
+    )
+
+    return () => {
+      element.removeEventListener(
+        'pointerdown',
+        handlePointerDown
+      )
+
+      element.removeEventListener(
+        'pointermove',
+        handlePointerMove
+      )
+
+      element.removeEventListener(
+        'pointerup',
+        handlePointerUp
+      )
+
+      element.removeEventListener(
+        'pointercancel',
+        handlePointerUp
+      )
+
+      element.removeEventListener(
+        'wheel',
+        handleWheel
+      )
+
+      element.removeEventListener(
+        'contextmenu',
+        handleContextMenu
+      )
+
+      element.style.touchAction = previousTouchAction
+    }
+
+  }, [enabled, camera, gl])
 
   return null
 }
@@ -127,6 +434,8 @@ function StadiumModel({
   selectedStand,
   selectedTier,
   selectedSeat,
+  seatView,
+  onTierRestored,
   onSelectStand,
   onSelectTier,
   onSelectSeat,
@@ -135,9 +444,15 @@ function StadiumModel({
     <>
       {/* BACKGROUND */}
 
-      <color attach="background" args={['#101218']} />
+      <color
+        attach="background"
+        args={['#101218']}
+      />
 
-      <fog attach="fog" args={['#101218', 55, 110]} />
+      <fog
+        attach="fog"
+        args={['#101218', 55, 110]}
+      />
 
       {/* LIGHTING */}
 
@@ -168,9 +483,11 @@ function StadiumModel({
       <FieldDetails />
 
       <SeatingBowl
-        selectedStand={selectedStand}
+        selectedStand={seatView ? null : selectedStand}
         selectedTier={selectedTier}
         selectedSeat={selectedSeat}
+        seatView={seatView}
+        onTierRestored={onTierRestored}
         onSelectStand={onSelectStand}
         onSelectTier={onSelectTier}
         onSelectSeat={onSelectSeat}
@@ -186,8 +503,6 @@ function StadiumModel({
 
       <StadiumLights />
 
-      {/* EXTERIOR ROAD */}
-
       <ApproachRoad />
     </>
   )
@@ -201,6 +516,9 @@ function StadiumScene({
   selectedStand,
   selectedTier,
   selectedSeat,
+  seatView,
+  tierRestored,
+  onTierRestored,
   onSelectStand,
   onSelectTier,
   onSelectSeat,
@@ -222,11 +540,12 @@ function StadiumScene({
         powerPreference: 'high-performance',
       }}
     >
-
       <StadiumModel
         selectedStand={selectedStand}
         selectedTier={selectedTier}
         selectedSeat={selectedSeat}
+        seatView={seatView}
+        onTierRestored={onTierRestored}
         onSelectStand={onSelectStand}
         onSelectTier={onSelectTier}
         onSelectSeat={onSelectSeat}
@@ -234,6 +553,10 @@ function StadiumScene({
 
       <CameraRig
         selectedStand={selectedStand}
+        selectedTier={selectedTier}
+        selectedSeat={selectedSeat}
+        seatView={seatView}
+        tierRestored={tierRestored}
         controlsRef={controlsRef}
       />
 
@@ -248,6 +571,10 @@ function StadiumScene({
         minPolarAngle={0.2}
         maxPolarAngle={1.45}
         target={[0, 1.5, 0]}
+      />
+
+      <SeatLookControls
+        enabled={seatView && tierRestored}
       />
 
     </Canvas>

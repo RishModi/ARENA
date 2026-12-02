@@ -65,6 +65,8 @@ function Stadium() {
   const [selectedStand, setSelectedStand] = useState(null)
   const [selectedTier, setSelectedTier] = useState(null)
   const [selectedSeat, setSelectedSeat] = useState(null)
+  const [seatView, setSeatView] = useState(false)
+  const [tierRestored, setTierRestored] = useState(false)
 
   const match = matches.find(
     (item) => item.id === Number(id)
@@ -109,9 +111,21 @@ function Stadium() {
     if (!selectedStand || !selectedTier) return
 
     setSelectedSeat(seat)
+    setSeatView(false)
 
     console.log('Selected Seat:', seat)
   }
+
+  // ==========================================
+// 360° SEAT VIEW
+// ==========================================
+
+const handleEnterSeatView = () => {
+  if (!selectedSeat) return
+
+  setTierRestored(false)
+  setSeatView(true)
+}
 
   // ==========================================
   // RESET SELECTION
@@ -121,15 +135,18 @@ function Stadium() {
     setSelectedStand(null)
     setSelectedTier(null)
     setSelectedSeat(null)
+    setSeatView(false)
   }
 
   const resetTierSelection = () => {
     setSelectedTier(null)
     setSelectedSeat(null)
+    setSeatView(false)
   }
 
   const resetSeatSelection = () => {
     setSelectedSeat(null)
+    setSeatView(false)
   }
 
   // ==========================================
@@ -219,6 +236,9 @@ function Stadium() {
             selectedStand={selectedStand}
             selectedTier={selectedTier}
             selectedSeat={selectedSeat}
+            seatView={seatView}
+            tierRestored={tierRestored}
+            onTierRestored={() => setTierRestored(true)}
             onSelectStand={handleStandSelection}
             onSelectTier={handleTierSelection}
             onSelectSeat={handleSeatSelection}
@@ -574,8 +594,35 @@ function Stadium() {
               Your seat is selected
             </div>
 
+            <button
+              onClick={handleEnterSeatView}
+              style={{
+                width: '100%',
+                padding: '11px',
+                borderRadius: '10px',
+                background: 'linear-gradient(135deg, #d5b77c, #a98952)',
+                border: 'none',
+                color: '#17130d',
+                cursor: 'pointer',
+                fontSize: '13px',
+                fontWeight: 700,
+                marginBottom: '10px',
+              }}
+            >
+              <Sparkles
+                size={15}
+                style={{
+                  verticalAlign: 'middle',
+                  marginRight: '8px',
+                }}
+              />
+              Preview 360° Seat View
+            </button>
+
 
             {/* CHANGE SEAT */}
+
+
 
             <button
               onClick={resetSeatSelection}
