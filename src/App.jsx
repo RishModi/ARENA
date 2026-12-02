@@ -1,6 +1,7 @@
 import './App.css'
 import { Routes, Route, useLocation } from 'react-router-dom'
 
+import BookingConfirmation from './pages/BookingConfirmation'
 import Navbar from './components/Navbar'
 import Home from './pages/Home'
 import Events from './pages/events'
@@ -27,6 +28,7 @@ function App() {
         <Route path="/match/:id" element={<MatchDetails />} />
         <Route path="/match/:id/stadium" element={<Stadium />} />
         <Route path="/booking/:id" element={<Booking />} />
+        <Route path="/booking/:id/confirmation" element={<BookingConfirmation />} />
       </Routes>
 
     </div>

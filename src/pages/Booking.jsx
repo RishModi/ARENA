@@ -177,11 +177,18 @@ function Booking() {
             </button>
 
             <button
-            className="booking-confirm-btn"
-            onClick={() => alert('Booking confirmation will be implemented next!')}
-            >
-            Continue
-            <ChevronRight size={18} />
+                className="booking-confirm-btn"
+                onClick={() =>
+                    navigate(`/booking/${id}/confirmation`, {
+                      state: {
+                        ...booking,
+                        bookingId: `ARN${Date.now().toString().slice(-9)}`,
+                    },
+                    })
+                  }
+                >
+                Confirm Booking
+                <ChevronRight size={18} />
             </button>
 
           <p className="booking-note">
