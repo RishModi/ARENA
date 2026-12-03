@@ -9,8 +9,6 @@ import {
   Check,
   Crown,
   ChevronRight,
-  Armchair,
-  MapPin,
 } from 'lucide-react'
 
 import matches from '../data/matches'
@@ -24,30 +22,22 @@ import { STANDS } from '../components/stadium/SeatingBowl'
 const TIERS = [
   {
     id: 'lower',
-    name: 'Lower Tier',
-    description: 'Closer to the action',
-    icon: '01',
+    name: 'Lower',
     color: '#78D1B6',
   },
   {
     id: 'middle',
-    name: 'Middle Tier',
-    description: 'Balanced stadium view',
-    icon: '02',
+    name: 'Middle',
     color: '#FF2800',
   },
   {
     id: 'upper',
-    name: 'Upper Tier',
-    description: 'Panoramic stadium view',
-    icon: '03',
+    name: 'Upper',
     color: '#0FFF50',
   },
   {
     id: 'vip',
-    name: 'VIP Pavilion',
-    description: 'Premium hospitality experience',
-    icon: 'VIP',
+    name: 'VIP',
     color: '#F8B500',
     premium: true,
   },
@@ -104,7 +94,7 @@ function Stadium() {
   }
 
   // ==========================================
-  // INDIVIDUAL SEAT SELECTION
+  // SEAT SELECTION
   // ==========================================
 
   const handleSeatSelection = (seat) => {
@@ -117,18 +107,18 @@ function Stadium() {
   }
 
   // ==========================================
-// 360° SEAT VIEW
-// ==========================================
+  // 360° SEAT VIEW
+  // ==========================================
 
-const handleEnterSeatView = () => {
-  if (!selectedSeat) return
+  const handleEnterSeatView = () => {
+    if (!selectedSeat) return
 
-  setTierRestored(false)
-  setSeatView(true)
-}
+    setTierRestored(false)
+    setSeatView(true)
+  }
 
   // ==========================================
-  // RESET SELECTION
+  // RESET FUNCTIONS
   // ==========================================
 
   const resetStandSelection = () => {
@@ -175,7 +165,6 @@ const handleEnterSeatView = () => {
     return (
       <main className="stadium-page">
         <h1>Stadium experience unavailable</h1>
-
         <p>Please select a ticket category first.</p>
 
         <button
@@ -208,7 +197,6 @@ const handleEnterSeatView = () => {
         </button>
 
         <div className="stadium-title">
-
           <span className="section-eyebrow">
             ARENA 3D EXPERIENCE
           </span>
@@ -218,7 +206,6 @@ const handleEnterSeatView = () => {
           <p>
             {match.teamNames[0]} vs {match.teamNames[1]}
           </p>
-
         </div>
 
         <div className="stadium-category-badge">
@@ -234,7 +221,6 @@ const handleEnterSeatView = () => {
       <section className="stadium-viewer">
 
         <div className="stadium-canvas">
-
           <StadiumScene
             selectedStand={selectedStand}
             selectedTier={selectedTier}
@@ -246,50 +232,35 @@ const handleEnterSeatView = () => {
             onSelectTier={handleTierSelection}
             onSelectSeat={handleSeatSelection}
           />
-
         </div>
 
 
-        {/* FLOATING TIER SELECTION PANEL */}
+        {/* COMPACT TIER PANEL */}
 
         {activeStand && (
 
-          <section
-            className="arena-tier-section arena-tier-floating-panel"
-            style={{
-              background: 'rgba(12, 12, 16, 0.12)',
-              backdropFilter: 'blur(3px)',
-              WebkitBackdropFilter: 'blur(3px)',
-            }}
-          >
-            <div className="arena-tier-heading">
+          <section className="arena-tier-section arena-tier-floating-panel arena-tier-compact">
 
-              <div>
-                <span className="section-eyebrow">
-                  STEP 02 — SELECT YOUR TIER
-                </span>
+            <div className="arena-tier-compact-header">
 
-                <h2>Choose Your View.</h2>
-
-                <p>
-                  {activeStand.name}
-                </p>
-              </div>
+              <span className="section-eyebrow">
+                SELECT TIER
+              </span>
 
               {activeTier && (
                 <button
-                  className="stadium-reset-btn arena-action-btn arena-action-btn--quiet"
+                  className="arena-tier-change-btn"
                   onClick={resetTierSelection}
+                  title="Change tier"
                 >
-                  <RotateCcw size={15} />
-                  Change Tier
+                  <RotateCcw size={13} />
+                  Change
                 </button>
               )}
 
             </div>
 
-
-            <div className="arena-tier-grid">
+            <div className="arena-tier-grid arena-tier-compact-grid">
 
               {TIERS.map((tier) => {
 
@@ -298,7 +269,7 @@ const handleEnterSeatView = () => {
                 return (
                   <button
                     key={tier.id}
-                    className={`arena-tier-card ${
+                    className={`arena-tier-card arena-tier-compact-card ${
                       isSelected ? 'active' : ''
                     } ${tier.premium ? 'premium' : ''}`}
 
@@ -309,41 +280,17 @@ const handleEnterSeatView = () => {
                     onClick={() => handleTierSelection(tier.id)}
                   >
 
-                    <div className="arena-tier-card-top">
+                    <span className="arena-tier-compact-name">
+                      {tier.premium && <Crown size={13} />}
+                      {tier.name}
+                    </span>
 
-                      <span className="arena-tier-number">
-                        {tier.icon}
-                      </span>
-
-                      {tier.premium && (
-                        <Crown size={19} />
-                      )}
-
-                      {isSelected && (
-                        <span className="arena-tier-check">
-                          <Check size={15} />
-                        </span>
-                      )}
-
-                    </div>
-
-                    <div className="arena-tier-card-content">
-
-                      <h3>{tier.name}</h3>
-
-                      <p>{tier.description}</p>
-
-                    </div>
-
-                    <div className="arena-tier-card-footer">
-
-                      <span>
-                        {isSelected ? 'SELECTED' : 'EXPLORE TIER'}
-                      </span>
-
-                      <ChevronRight size={17} />
-
-                    </div>
+                    {isSelected && (
+                      <Check
+                        size={14}
+                        className="arena-tier-compact-check"
+                      />
+                    )}
 
                   </button>
                 )
@@ -356,295 +303,59 @@ const handleEnterSeatView = () => {
         )}
 
 
-        {/* ======================================
-            SELECTED SEAT INFORMATION PANEL
-        ====================================== */}
+        {/* COMPACT SELECTED SEAT PANEL */}
 
         {selectedSeat && activeStand && activeTier && (
 
-          <section
-            className="arena-seat-panel"
-            style={{
-              position: 'absolute',
-              left: '24px',
-              top: '24px',
-              zIndex: 20,
-              width: '270px',
-              padding: '17px',
-              borderRadius: '16px',
-              background: 'rgba(12, 12, 16, 0.12)',
-              backdropFilter: 'blur(3px)',
-              WebkitBackdropFilter: 'blur(3px)',
-              border: '1px solid rgba(201, 169, 110, 0.3)',
-              boxShadow: '0 20px 60px rgba(0, 0, 0, 0.4)',
-              color: '#f5f0e8',
-            }}
-          >
+          <section className="arena-seat-panel arena-seat-compact">
 
-            {/* PANEL HEADER */}
+            {/* SEAT NUMBER */}
 
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: '20px',
-              }}
-            >
+            <div className="arena-seat-compact-number">
 
-              <div>
-                <span
-                  className="section-eyebrow"
-                  style={{ color: '#c9a96e' }}
-                >
-                  STEP 03 — YOUR SEAT
-                </span>
+              <span>YOUR SEAT</span>
 
-                <h2
-                  style={{
-                    fontSize: '18px',
-                    marginTop: '7px',
-                    marginBottom: 0,
-                  }}
-                >
-                  Seat Selected.
-                </h2>
-              </div>
+              <h2>
+                {String(selectedSeat.seat).padStart(3, '0')}
+              </h2>
 
-              <div
-                style={{
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '12px',
-                  display: 'grid',
-                  placeItems: 'center',
-                  background: 'rgba(128, 0, 32, 0.2)',
-                  border: '1px solid rgba(128, 0, 32, 0.7)',
-                  color: '#e7a0ad',
-                }}
-              >
-                <Armchair size={20} />
-              </div>
+              <small>
+                ROW {String(selectedSeat.row).padStart(2, '0')}
+              </small>
 
             </div>
 
 
-            {/* MATCH DETAILS */}
-
-            <div
-              style={{
-                padding: '13px',
-                borderRadius: '12px',
-                background: 'rgba(255, 255, 255, 0.045)',
-                marginBottom: '18px',
-              }}
-            >
-
-              <span
-                style={{
-                  fontSize: '10px',
-                  letterSpacing: '1.5px',
-                  color: '#a49b8e',
-                }}
-              >
-                MATCH
-              </span>
-
-              <p
-                style={{
-                  margin: '6px 0 0',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                }}
-              >
-                {match.teamNames[0]} vs {match.teamNames[1]}
-              </p>
-
-            </div>
-
-
-            {/* SEAT DETAILS */}
-
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '9px',
-                marginBottom: '15px',
-              }}
-            >
-              <MapPin size={17} color="#c9a96e" />
-
-              <span style={{ fontSize: '13px', color: '#c9a96e' }}>
-                {activeStand.name}
-              </span>
-            </div>
-
-
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: '1fr 1fr',
-                gap: '10px',
-                marginBottom: '18px',
-              }}
-            >
-
-              <div
-                style={{
-                  padding: '13px',
-                  borderRadius: '12px',
-                  background: 'rgba(255, 255, 255, 0.045)',
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: '10px',
-                    color: '#a49b8e',
-                    letterSpacing: '1px',
-                  }}
-                >
-                  TIER
-                </span>
-
-                <h3
-                  style={{
-                    fontSize: '15px',
-                    margin: '7px 0 0',
-                  }}
-                >
-                  {activeTier.name}
-                </h3>
-              </div>
-
-
-              <div
-                style={{
-                  padding: '13px',
-                  borderRadius: '12px',
-                  background: 'rgba(255, 255, 255, 0.045)',
-                }}
-              >
-                <span
-                  style={{
-                    fontSize: '10px',
-                    color: '#a49b8e',
-                    letterSpacing: '1px',
-                  }}
-                >
-                  ROW
-                </span>
-
-                <h3
-                  style={{
-                    fontSize: '15px',
-                    margin: '7px 0 0',
-                  }}
-                >
-                  {String(selectedSeat.row).padStart(2, '0')}
-                </h3>
-              </div>
-
-
-              <div
-                style={{
-                  gridColumn: '1 / -1',
-                  padding: '15px',
-                  borderRadius: '12px',
-                  background: 'rgba(128, 0, 32, 0.12)',
-                  border: '1px solid rgba(128, 0, 32, 0.4)',
-                }}
-              >
-
-                <span
-                  style={{
-                    fontSize: '10px',
-                    color: '#d7a1ac',
-                    letterSpacing: '1.5px',
-                  }}
-                >
-                  SEAT NUMBER
-                </span>
-
-                <h2
-                  style={{
-                    fontSize: '22px',
-                    margin: '5px 0 0',
-                    color: '#e7a0ad',
-                  }}
-                >
-                  {String(selectedSeat.seat).padStart(3, '0')}
-                </h2>
-
-              </div>
-
-            </div>
-
-
-            {/* SELECTION STATUS */}
-
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                fontSize: '12px',
-                color: '#9bd5b2',
-                marginBottom: '18px',
-              }}
-            >
-              <Check size={15} />
-              Your seat is selected
-            </div>
+            {/* 360° PREVIEW */}
 
             <button
               onClick={handleEnterSeatView}
               className="arena-action-btn arena-action-btn--primary arena-action-btn--full"
             >
-              <Sparkles
-                size={15}
-                style={{
-                  verticalAlign: 'middle',
-                  marginRight: '8px',
-                }}
-              />
-              Preview 360° Seat View
+              <Sparkles size={15} />
+              Preview 360°
             </button>
 
 
             {/* CHANGE SEAT */}
 
-
-
             <button
               onClick={resetSeatSelection}
               className="arena-action-btn arena-action-btn--secondary arena-action-btn--full"
             >
-              <RotateCcw
-                size={14}
-                style={{
-                  verticalAlign: 'middle',
-                  marginRight: '8px',
-                }}
-              />
+              <RotateCcw size={14} />
               Change Seat
             </button>
 
 
-            {/* CONTINUE TO BOOKING */}
+            {/* CONTINUE */}
 
             <button
               onClick={handleContinueToBooking}
               className="arena-action-btn arena-action-btn--primary arena-action-btn--full"
             >
               Continue to Booking
-              <ChevronRight
-                size={16}
-                style={{
-                  verticalAlign: 'middle',
-                  marginLeft: '8px',
-                }}
-              />
+              <ChevronRight size={16} />
             </button>
 
           </section>
@@ -665,7 +376,6 @@ const handleEnterSeatView = () => {
       <section className="stadium-selection-info">
 
         <div>
-
           <span className="section-eyebrow">
             {activeStand
               ? 'SELECTED STAND'
@@ -683,7 +393,6 @@ const handleEnterSeatView = () => {
               ? 'Your seating tier selector is now inside the stadium view.'
               : 'Select Sachin, Virat, Rohit or Kapil Stand in the 3D stadium.'}
           </p>
-
         </div>
 
         <div className="stadium-price">
