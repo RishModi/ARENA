@@ -418,6 +418,66 @@ function RadialStaircase({
 }
 
 // ==========================================
+// FLOATING 3D TIER PRICE LABEL
+// ==========================================
+
+function TierPriceLabel({ price, position, rotation }) {
+  if (price == null) return null
+
+  return (
+    <group
+      position={position}
+      rotation={rotation}
+    >
+      {/* GOLD OUTER FRAME */}
+
+      <mesh raycast={() => null}>
+        <boxGeometry args={[1.85, 0.48, 0.055]} />
+
+        <meshStandardMaterial
+          color="#b99a61"
+          metalness={0.8}
+          roughness={0.3}
+        />
+      </mesh>
+
+      {/* DARK GLASS BACKGROUND */}
+
+      <mesh
+        position={[0, 0, 0.035]}
+        raycast={() => null}
+      >
+        <boxGeometry args={[1.77, 0.40, 0.025]} />
+
+        <meshStandardMaterial
+          color="#17191e"
+          metalness={0.35}
+          roughness={0.3}
+        />
+      </mesh>
+
+      {/* PRICE TEXT */}
+
+      <Text
+        position={[0, 0, 0.055]}
+        fontSize={0.22}
+        maxWidth={1.65}
+        textAlign="center"
+        anchorX="center"
+        anchorY="middle"
+        color="#ffe2a3"
+        outlineWidth={0.003}
+        outlineColor="#8a642c"
+        frustumCulled={false}
+        raycast={() => null}
+      >
+        ₹{Number(price).toLocaleString('en-IN')}
+      </Text>
+    </group>
+  )
+}
+
+// ==========================================
 // COMPLETE SEATING TIER
 // ==========================================
 
@@ -428,6 +488,7 @@ function SeatingTier({
   baseY,
   rows,
   color,
+  price,
   radialStep = 0.13,
   rowRise = 0.075,
   standAngle,
@@ -443,6 +504,15 @@ function SeatingTier({
 }) {
   const outerRadius =
     innerRadius + rows * radialStep
+  
+    const priceLabelRadius =
+  innerRadius + (rows * radialStep) / 2
+
+const priceLabelPosition = [
+  Math.cos(standAngle) * priceLabelRadius,
+  baseY + (rows - 1) * rowRise + 0.72,
+  Math.sin(standAngle) * priceLabelRadius,
+]
 
   const staircaseAngles = [
     standAngle - Math.PI / 6,
@@ -559,6 +629,14 @@ useFrame((_, delta) => {
 
     return (
       <group ref={tierGroupRef}>
+
+      {/* FLOATING TIER PRICE */}
+
+      <TierPriceLabel
+        price={price}
+        position={priceLabelPosition}
+        rotation={[0, -standAngle - Math.PI / 2, 0]}
+      />
 
       {/* EXPLODED TIER TITLE */}
 
@@ -852,6 +930,7 @@ function StandSign({
 
 function CricketStand({
   stand,
+  tierPrices,
   selectedTier,
   isStandSelected,
   onSelectStand,
@@ -886,6 +965,7 @@ function CricketStand({
         onSelectSeat={onSelectSeat}
         seatView={seatView}
         onTierRestored={onTierRestored}
+        price={tierPrices?.lower}
       />
 
       {/* MIDDLE TIER */}
@@ -907,6 +987,7 @@ function CricketStand({
         onSelectSeat={onSelectSeat}
         seatView={seatView}
         onTierRestored={onTierRestored}
+        price={tierPrices?.middle}
       />
 
       {/* UPPER TIER */}
@@ -928,6 +1009,7 @@ function CricketStand({
         onSelectSeat={onSelectSeat}
         seatView={seatView}
         onTierRestored={onTierRestored}
+        price={tierPrices?.upper}
       />
 
       {/* VIP PAVILION */}
@@ -950,6 +1032,7 @@ function CricketStand({
         onSelectSeat={onSelectSeat}
         seatView={seatView}
         onTierRestored={onTierRestored}
+        price={tierPrices?.vip}
       />
 
       {/* STAND SIGNAGE */}
@@ -972,6 +1055,7 @@ function SeatingBowl({
   selectedTier = null,
   selectedSeat = null,
   seatView = false,
+  tierPrices = {},
   onSelectStand = () => {},
   onSelectTier = () => {},
   onSelectSeat = () => {},
@@ -989,6 +1073,7 @@ function SeatingBowl({
         <CricketStand
           key={stand.id}
           stand={stand}
+          tierPrices={tierPrices}
           selectedTier={selectedTier}
           isStandSelected={selectedStand === stand.id}
           onSelectStand={onSelectStand}

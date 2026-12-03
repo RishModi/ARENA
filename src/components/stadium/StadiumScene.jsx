@@ -82,10 +82,6 @@ function CameraRig({
   useEffect(() => {
     const controls = controlsRef.current
 
-    // ======================================
-    // SEAT VIEW CAMERA
-    // ======================================
-
     if (seatView) {
       if (
         !tierRestored ||
@@ -118,15 +114,11 @@ function CameraRig({
         tier.baseY +
         (selectedSeat.row - 1) * tier.rowRise
 
-      // Camera eye position.
-
       targetPosition.current.set(
         seatX + Math.cos(seatAngle) * 0.12,
         seatY + 1.05,
         seatZ + Math.sin(seatAngle) * 0.12
       )
-
-      // Initial viewing direction: cricket field.
 
       targetLookAt.current.set(
         seatX - Math.cos(seatAngle) * 12,
@@ -142,10 +134,6 @@ function CameraRig({
 
       return
     }
-
-    // ======================================
-    // NORMAL STAND CAMERA
-    // ======================================
 
     if (selectedStand) {
       const stand = STANDS.find(
@@ -189,10 +177,6 @@ function CameraRig({
     controlsRef,
   ])
 
-  // ======================================
-  // CAMERA ANIMATION
-  // ======================================
-
   useFrame((_, delta) => {
     if (!isAnimating.current) return
 
@@ -209,7 +193,6 @@ function CameraRig({
     )
 
     if (seatView) {
-      // Camera looks towards the field during transition.
       camera.lookAt(targetLookAt.current)
 
     } else {
@@ -248,7 +231,6 @@ function CameraRig({
       if (seatView) {
         camera.lookAt(targetLookAt.current)
 
-        // OrbitControls must remain disabled.
         controls.enabled = false
 
       } else {
@@ -291,10 +273,6 @@ function SeatLookControls({ enabled }) {
 
     camera.rotation.order = 'YXZ'
 
-    // ======================================
-    // MOUSE / TOUCH DRAG
-    // ======================================
-
     const handlePointerDown = (event) => {
       if (event.button !== 0) return
 
@@ -334,10 +312,6 @@ function SeatLookControls({ enabled }) {
       }
     }
 
-    // ======================================
-    // TOUCHPAD SCROLL ROTATION
-    // ======================================
-
     const handleWheel = (event) => {
       event.preventDefault()
 
@@ -356,67 +330,24 @@ function SeatLookControls({ enabled }) {
       event.preventDefault()
     }
 
-    element.addEventListener(
-      'pointerdown',
-      handlePointerDown
-    )
+    element.addEventListener('pointerdown', handlePointerDown)
+    element.addEventListener('pointermove', handlePointerMove)
+    element.addEventListener('pointerup', handlePointerUp)
+    element.addEventListener('pointercancel', handlePointerUp)
 
-    element.addEventListener(
-      'pointermove',
-      handlePointerMove
-    )
+    element.addEventListener('wheel', handleWheel, {
+      passive: false,
+    })
 
-    element.addEventListener(
-      'pointerup',
-      handlePointerUp
-    )
-
-    element.addEventListener(
-      'pointercancel',
-      handlePointerUp
-    )
-
-    element.addEventListener(
-      'wheel',
-      handleWheel,
-      { passive: false }
-    )
-
-    element.addEventListener(
-      'contextmenu',
-      handleContextMenu
-    )
+    element.addEventListener('contextmenu', handleContextMenu)
 
     return () => {
-      element.removeEventListener(
-        'pointerdown',
-        handlePointerDown
-      )
-
-      element.removeEventListener(
-        'pointermove',
-        handlePointerMove
-      )
-
-      element.removeEventListener(
-        'pointerup',
-        handlePointerUp
-      )
-
-      element.removeEventListener(
-        'pointercancel',
-        handlePointerUp
-      )
-
-      element.removeEventListener(
-        'wheel',
-        handleWheel
-      )
-
-      element.removeEventListener(
-        'contextmenu',
-        handleContextMenu
-      )
+      element.removeEventListener('pointerdown', handlePointerDown)
+      element.removeEventListener('pointermove', handlePointerMove)
+      element.removeEventListener('pointerup', handlePointerUp)
+      element.removeEventListener('pointercancel', handlePointerUp)
+      element.removeEventListener('wheel', handleWheel)
+      element.removeEventListener('contextmenu', handleContextMenu)
 
       element.style.touchAction = previousTouchAction
     }
@@ -435,6 +366,7 @@ function StadiumModel({
   selectedTier,
   selectedSeat,
   seatView,
+  tierPrices,
   onTierRestored,
   onSelectStand,
   onSelectTier,
@@ -442,8 +374,6 @@ function StadiumModel({
 }) {
   return (
     <>
-      {/* BACKGROUND */}
-
       <color
         attach="background"
         args={['#101218']}
@@ -453,8 +383,6 @@ function StadiumModel({
         attach="fog"
         args={['#101218', 55, 110]}
       />
-
-      {/* LIGHTING */}
 
       <ambientLight intensity={0.8} />
 
@@ -487,6 +415,7 @@ function StadiumModel({
         selectedTier={selectedTier}
         selectedSeat={selectedSeat}
         seatView={seatView}
+        tierPrices={tierPrices}
         onTierRestored={onTierRestored}
         onSelectStand={onSelectStand}
         onSelectTier={onSelectTier}
@@ -518,6 +447,7 @@ function StadiumScene({
   selectedSeat,
   seatView,
   tierRestored,
+  tierPrices,
   onTierRestored,
   onSelectStand,
   onSelectTier,
@@ -545,6 +475,7 @@ function StadiumScene({
         selectedTier={selectedTier}
         selectedSeat={selectedSeat}
         seatView={seatView}
+        tierPrices={tierPrices}
         onTierRestored={onTierRestored}
         onSelectStand={onSelectStand}
         onSelectTier={onSelectTier}
