@@ -159,9 +159,9 @@ function Booking() {
 
           <div className="booking-total">
             <span>Starting Ticket Price</span>
-            <h2>
-              ₹{Number(category.price).toLocaleString('en-IN')}
-            </h2>
+           <h2>
+            ₹{Number(tier.price).toLocaleString('en-IN')}
+           </h2>
           </div>
 
           <button
