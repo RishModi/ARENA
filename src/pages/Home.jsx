@@ -151,6 +151,14 @@ function Home() {
           <span className="shooting-star star-four"></span>
           <span className="shooting-star star-five"></span>
           <span className="shooting-star star-six"></span>
+          <span className="shooting-star star-seven"></span>
+          <span className="shooting-star star-eight"></span>
+          <span className="shooting-star star-nine"></span>
+          <span className="shooting-star star-ten"></span>
+          <span className="shooting-star star-eleven"></span>
+          <span className="shooting-star star-twelve"></span>
+          <span className="shooting-star star-thirteen"></span>
+          <span className="shooting-star star-fourteen"></span>
         </div>
       </div>
 
