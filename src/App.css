@@ -4633,3 +4633,54 @@ a.arena-action-btn {
   opacity: 0.3 !important;
   pointer-events: none;
 }
+
+/* ==========================================
+   ARENA — INTERACTIVE PARTICLE SYSTEM
+========================================== */
+
+.interactive-particles {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.interactive-particle {
+  position: absolute;
+  display: block;
+
+  border-radius: 50%;
+
+  background: #f7dfb5;
+
+  opacity: 0.55;
+
+  box-shadow:
+    0 0 5px rgba(255, 225, 180, 0.8),
+    0 0 12px rgba(201, 169, 110, 0.5);
+
+  transform: translate3d(0, 0, 0);
+
+  transition:
+    transform 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s ease,
+    box-shadow 0.3s ease;
+
+  will-change: transform;
+}
+
+.interactive-particle.particle-active {
+  opacity: 1;
+
+  box-shadow:
+    0 0 8px rgba(255, 255, 255, 1),
+    0 0 18px rgba(255, 213, 150, 0.9),
+    0 0 30px rgba(201, 169, 110, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .interactive-particle {
+    display: none;
+  }
+}

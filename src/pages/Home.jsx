@@ -89,6 +89,93 @@ const trending = [
 
 function Home() {
   useEffect(() => {
+  const container = document.querySelector('.interactive-particles')
+
+  if (!container) return
+
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches
+
+  if (reducedMotion) return
+
+  const particles = []
+  const particleCount = 1000
+  const interactionRadius = 200
+
+  for (let i = 0; i < particleCount; i++) {
+    const particle = document.createElement('span')
+
+    particle.className = 'interactive-particle'
+
+    const x = Math.random() * 100
+    const y = Math.random() * 100
+    const size = Math.random() * 2.5 + 1
+
+    particle.style.left = `${x}%`
+    particle.style.top = `${y}%`
+    particle.style.width = `${size}px`
+    particle.style.height = `${size}px`
+
+    container.appendChild(particle)
+
+    particles.push({
+      element: particle,
+      x: window.innerWidth * (x / 100),
+      y: window.innerHeight * (y / 100),
+      randomX: (Math.random() - 0.5) * 100,
+      randomY: (Math.random() - 0.5) * 100,
+    })
+  }
+
+  const handlePointerMove = (event) => {
+    const mouseX = event.clientX
+    const mouseY = event.clientY
+
+    particles.forEach((particle) => {
+      const dx = particle.x - mouseX
+      const dy = particle.y - mouseY
+      const distance = Math.sqrt(dx * dx + dy * dy)
+
+      if (distance < interactionRadius) {
+        const force = (interactionRadius - distance) / interactionRadius
+
+        const angle = Math.atan2(dy, dx)
+
+        const randomDirection = (Math.random() - 0.5) * 1.5
+
+        const moveX =
+          Math.cos(angle + randomDirection) * force * 110 +
+          particle.randomX * force * 0.25
+
+        const moveY =
+          Math.sin(angle + randomDirection) * force * 110 +
+          particle.randomY * force * 0.25
+
+        particle.element.style.transform =
+          `translate3d(${moveX}px, ${moveY}px, 0) scale(1.8)`
+
+        particle.element.classList.add('particle-active')
+      } else {
+        particle.element.style.transform =
+          'translate3d(0, 0, 0) scale(1)'
+
+        particle.element.classList.remove('particle-active')
+      }
+    })
+  }
+
+  window.addEventListener('pointermove', handlePointerMove, {
+    passive: true,
+  })
+
+  return () => {
+    window.removeEventListener('pointermove', handlePointerMove)
+    container.replaceChildren()
+  }
+}, [])
+
+  useEffect(() => {
   const reducedMotion = window.matchMedia(
     '(prefers-reduced-motion: reduce)'
   ).matches
@@ -144,6 +231,7 @@ function Home() {
         <div className="ambient-glow ambient-glow-three"></div>
 
         <div className="ambient-particles"></div>
+        <div className="interactive-particles" aria-hidden="true"></div>
         <div className="shooting-stars">
           <span className="shooting-star star-one"></span>
           <span className="shooting-star star-two"></span>
