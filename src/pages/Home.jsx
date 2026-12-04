@@ -89,15 +89,24 @@ const trending = [
 
 function Home() {
   useEffect(() => {
-  const elements = document.querySelectorAll(`
-    .discovery-section,
-    .category-detail-section,
-    .trending-section,
-    .section-heading,
-    .category-card,
-    .experience-card,
-    .trending-card
-  `)
+  const reducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches
+
+  if (reducedMotion) return
+
+  const selectors = [
+    '.discovery-section',
+    '.category-detail-section',
+    '.trending-section',
+    '.section-heading',
+    '.discovery-card',
+    '.subcategory-card',
+    '.movie-discovery-panel',
+    '.trending-card',
+  ]
+
+  const elements = document.querySelectorAll(selectors.join(','))
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -109,13 +118,19 @@ function Home() {
       })
     },
     {
-      threshold: 0.15,
-      rootMargin: '0px 0px -50px 0px',
+      threshold: 0.12,
+      rootMargin: '0px 0px -60px 0px',
     }
   )
 
-  elements.forEach((element) => {
+  elements.forEach((element, index) => {
     element.classList.add('scroll-reveal')
+
+    element.style.setProperty(
+      '--reveal-delay',
+      `${(index % 4) * 110}ms`
+    )
+
     observer.observe(element)
   })
 
@@ -123,6 +138,21 @@ function Home() {
 }, [])
   return (
     <main className="home-page">
+      <div className="ambient-scene" aria-hidden="true">
+        <div className="ambient-glow ambient-glow-one"></div>
+        <div className="ambient-glow ambient-glow-two"></div>
+        <div className="ambient-glow ambient-glow-three"></div>
+
+        <div className="ambient-particles"></div>
+        <div className="shooting-stars">
+          <span className="shooting-star star-one"></span>
+          <span className="shooting-star star-two"></span>
+          <span className="shooting-star star-three"></span>
+          <span className="shooting-star star-four"></span>
+          <span className="shooting-star star-five"></span>
+          <span className="shooting-star star-six"></span>
+        </div>
+      </div>
 
       {/* HERO */}
       <section className="hero-section">
