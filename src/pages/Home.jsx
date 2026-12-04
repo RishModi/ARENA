@@ -89,9 +89,15 @@ const trending = [
 
 function Home() {
   useEffect(() => {
-  const elements = document.querySelectorAll(
-    '.discovery-section, .category-detail-section, .trending-section, .matches-section'
-  )
+  const elements = document.querySelectorAll(`
+    .discovery-section,
+    .category-detail-section,
+    .trending-section,
+    .section-heading,
+    .category-card,
+    .experience-card,
+    .trending-card
+  `)
 
   const observer = new IntersectionObserver(
     (entries) => {
@@ -103,8 +109,8 @@ function Home() {
       })
     },
     {
-      threshold: 0.12,
-      rootMargin: '0px 0px -40px 0px',
+      threshold: 0.15,
+      rootMargin: '0px 0px -50px 0px',
     }
   )
 

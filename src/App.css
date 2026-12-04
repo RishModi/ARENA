@@ -3376,3 +3376,256 @@ a.arena-action-btn {
   border: 1px solid rgba(255, 255, 255, 0.22);
   pointer-events: none;
 }
+
+/* =========================================
+   ARENA — CINEMATIC SCROLL ANIMATIONS
+========================================= */
+
+/* Base reveal */
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(55px);
+  filter: blur(5px);
+
+  transition:
+    opacity 0.9s ease,
+    transform 1s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.9s ease;
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Individual card entrances */
+
+.category-card,
+.experience-card,
+.trending-card {
+  transition:
+    opacity 0.9s ease,
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.9s ease,
+    box-shadow 0.4s ease;
+}
+
+/* Staggered card appearance */
+
+.category-card:nth-child(2),
+.experience-card:nth-child(2),
+.trending-card:nth-child(2) {
+  transition-delay: 0.12s;
+}
+
+.category-card:nth-child(3),
+.experience-card:nth-child(3),
+.trending-card:nth-child(3) {
+  transition-delay: 0.24s;
+}
+
+.category-card:nth-child(4),
+.experience-card:nth-child(4),
+.trending-card:nth-child(4) {
+  transition-delay: 0.36s;
+}
+
+/* Premium hover depth */
+
+@media (hover: hover) and (pointer: fine) {
+  .category-card:hover,
+  .experience-card:hover,
+  .trending-card:hover {
+    transform: translateY(-9px) scale(1.015);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* Image movement */
+
+.category-card img,
+.experience-card img,
+.trending-card img {
+  transition: transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .category-card:hover img,
+  .experience-card:hover img,
+  .trending-card:hover img {
+    transform: scale(1.07);
+  }
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .category-card,
+  .experience-card,
+  .trending-card,
+  .category-card img,
+  .experience-card img,
+  .trending-card img {
+    opacity: 1 !important;
+    filter: none !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* =========================================
+   ARENA — CONTINUOUS AMBIENT BACKGROUND
+========================================= */
+
+.home-page {
+  background-image:
+    radial-gradient(
+      ellipse at 8% 28%,
+      rgba(128, 31, 64, 0.13),
+      transparent 32%
+    ),
+    radial-gradient(
+      ellipse at 92% 43%,
+      rgba(201, 169, 110, 0.09),
+      transparent 30%
+    ),
+    radial-gradient(
+      ellipse at 15% 68%,
+      rgba(128, 31, 64, 0.11),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 85% 88%,
+      rgba(201, 169, 110, 0.08),
+      transparent 32%
+    ),
+    linear-gradient(
+      180deg,
+      #09090b,
+      #110b10 35%,
+      #160c13 65%,
+      #09090b
+    );
+}
+
+/* Subtle atmospheric lighting behind sections */
+
+.discovery-section,
+.category-detail-section,
+.trending-section {
+  position: relative;
+  isolation: isolate;
+}
+
+.discovery-section::before,
+.category-detail-section::before,
+.trending-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+
+  background:
+    radial-gradient(
+      ellipse at 50% 50%,
+      rgba(128, 31, 64, 0.075),
+      transparent 65%
+    );
+
+  opacity: 0.8;
+}
+
+/* Gold ambient highlights */
+
+.category-detail-section:nth-of-type(even)::before {
+  background:
+    radial-gradient(
+      ellipse at 80% 40%,
+      rgba(201, 169, 110, 0.07),
+      transparent 55%
+    );
+}
+
+/* =========================================
+   ARENA — FLOATING ARCHITECTURAL RINGS
+========================================= */
+
+.home-page {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Shared ring styling */
+
+.discovery-section,
+.category-detail-section,
+.trending-section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.discovery-section::after,
+.category-detail-section::after,
+.trending-section::after {
+  content: '';
+  position: absolute;
+  width: 650px;
+  height: 650px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 169, 110, 0.10);
+  outline: 1px solid rgba(201, 169, 110, 0.045);
+  outline-offset: 22px;
+
+  background: transparent;
+
+  pointer-events: none;
+  z-index: -1;
+
+  box-shadow:
+    0 0 0 45px rgba(201, 169, 110, 0.018),
+    0 0 0 90px rgba(201, 169, 110, 0.012);
+}
+
+/* Explore section */
+
+.discovery-section::after {
+  right: -350px;
+  top: -180px;
+}
+
+/* Category sections */
+
+.category-detail-section:nth-of-type(odd)::after {
+  left: -390px;
+  top: -100px;
+}
+
+.category-detail-section:nth-of-type(even)::after {
+  right: -390px;
+  bottom: -250px;
+}
+
+/* Trending section */
+
+.trending-section::after {
+  left: 50%;
+  top: -300px;
+  transform: translateX(-50%);
+}
+
+/* Responsive adjustment */
+
+@media (max-width: 768px) {
+  .discovery-section::after,
+  .category-detail-section::after,
+  .trending-section::after {
+    width: 400px;
+    height: 400px;
+  }
+}
