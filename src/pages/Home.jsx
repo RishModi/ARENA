@@ -145,12 +145,12 @@ function Home() {
         const randomDirection = (Math.random() - 0.5) * 1.5
 
         const moveX =
-          Math.cos(angle + randomDirection) * force * 110 +
-          particle.randomX * force * 0.25
+          Math.cos(angle + randomDirection) * force * 65 +
+          particle.randomX * force * 0.12
 
         const moveY =
-          Math.sin(angle + randomDirection) * force * 110 +
-          particle.randomY * force * 0.25
+          Math.sin(angle + randomDirection) * force * 65 +
+          particle.randomY * force * 0.12
 
         particle.element.style.transform =
           `translate3d(${moveX}px, ${moveY}px, 0) scale(1.8)`
