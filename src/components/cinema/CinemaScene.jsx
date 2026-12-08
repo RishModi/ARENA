@@ -1,6 +1,10 @@
-import { useRef } from 'react'
+import { useRef, useState } from 'react'
 
-import { Canvas } from '@react-three/fiber'
+import { Canvas, useFrame } from '@react-three/fiber'
+
+import CinemaLobby from './CinemaLobby'
+
+import * as THREE from 'three'
 
 import {
   OrbitControls,
@@ -1397,11 +1401,41 @@ function CinemaModel() {
       <Landscaping />
 
       <EmergencyExits />
-    
+
       <GrandEntranceGate />
 
     </>
   )
+}
+
+// ==========================================
+// CINEMA CAMERA TRANSITION
+// ==========================================
+
+function CinemaCameraTransition({ view, controlsRef }) {
+  const initialized = useRef(false)
+
+  useFrame(({ camera }) => {
+    if (!controlsRef.current) return
+
+    const destinationPosition =
+      view === 'lobby'
+        ? new THREE.Vector3(0, 4, 4)
+        : new THREE.Vector3(0, 16, 49)
+
+    const destinationTarget =
+      view === 'lobby'
+        ? new THREE.Vector3(0, 2, -5)
+        : new THREE.Vector3(0, 5, 5)
+
+    camera.position.lerp(destinationPosition, 0.045)
+
+    controlsRef.current.target.lerp(destinationTarget, 0.045)
+
+    controlsRef.current.update()
+  })
+
+  return null
 }
 
 // ==========================================
@@ -1410,39 +1444,137 @@ function CinemaModel() {
 
 function CinemaScene() {
   const controlsRef = useRef()
+  const [view, setView] = useState('exterior')
 
   return (
-    <Canvas
-      shadows
-      camera={{
-        position: [0, 16, 49],
-        fov: 42,
-        near: 0.1,
-        far: 200,
-      }}
-      dpr={[1, 1.5]}
-      gl={{
-        antialias: true,
-        powerPreference: 'high-performance',
+    <div
+      style={{
+        width: '100%',
+        height: '100vh',
+        minHeight: '600px',
+        position: 'relative',
+        overflow: 'hidden',
       }}
     >
+      <Canvas
+        shadows
+        camera={{
+          position: [0, 16, 49],
+          fov: 42,
+          near: 0.1,
+          far: 200,
+        }}
+        dpr={[1, 1.5]}
+        gl={{
+          antialias: true,
+          powerPreference: 'high-performance',
+        }}
+      >
+        {/* EXTERIOR */}
+        {view === 'exterior' && <CinemaModel />}
 
-      <CinemaModel />
+        {/* INTERIOR LOBBY */}
+        {view === 'lobby' && (
+          <>
+            <color attach="background" args={['#29272A']} />
 
-      <OrbitControls
-        ref={controlsRef}
-        makeDefault
-        enablePan={false}
-        enableDamping
-        dampingFactor={0.06}
-        minDistance={15}
-        maxDistance={65}
-        minPolarAngle={0.15}
-        maxPolarAngle={Math.PI / 2.05}
-        target={[0, 5, 5]}
-      />
+            <fog attach="fog" args={['#29272A', 35, 85]} />
 
-    </Canvas>
+            <ambientLight intensity={0.9} />
+
+            <hemisphereLight
+              skyColor="#E7D7BD"
+              groundColor="#321923"
+              intensity={1.2}
+            />
+
+            <directionalLight
+              position={[8, 15, 10]}
+              intensity={1.5}
+              castShadow
+            />
+
+            <pointLight
+              position={[0, 7, 0]}
+              color="#E9CC91"
+              intensity={25}
+              distance={30}
+            />
+
+            <pointLight
+              position={[-8, 4, -5]}
+              color="#C77A80"
+              intensity={8}
+              distance={18}
+            />
+
+            <pointLight
+              position={[8, 4, -5]}
+              color="#E7B77B"
+              intensity={8}
+              distance={18}
+            />
+
+            <group scale={[0.65, 0.75, 0.55]}>
+              <CinemaLobby />
+            </group>
+          </>
+        )}
+
+        <CinemaCameraTransition
+          view={view}
+          controlsRef={controlsRef}
+        />
+
+        <OrbitControls
+          ref={controlsRef}
+          makeDefault
+          enablePan={false}
+          enableDamping
+          dampingFactor={0.06}
+          minDistance={3}
+          maxDistance={65}
+          minPolarAngle={0.15}
+          maxPolarAngle={Math.PI / 2.05}
+          target={
+            view === 'lobby'
+              ? [0, 2, -5]
+              : [0, 5, 5]
+          }
+        />
+      </Canvas>
+
+      {/* NAVIGATION BUTTON */}
+      <button
+        onClick={() => {
+          setView((current) =>
+            current === 'exterior' ? 'lobby' : 'exterior'
+          )
+        }}
+        style={{
+          position: 'absolute',
+          bottom: '35px',
+          left: '50%',
+          transform: 'translateX(-50%)',
+          padding: '15px 34px',
+          border: '1px solid rgba(233,204,145,0.7)',
+          borderRadius: '8px',
+          background: 'rgba(50,25,35,0.92)',
+          color: '#F1D6A5',
+          fontSize: '14px',
+          fontWeight: 600,
+          letterSpacing: '2px',
+          cursor: 'pointer',
+          zIndex: 10,
+          backdropFilter: 'blur(15px)',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {view === 'exterior'
+          ? 'ENTER CINEMA →'
+          : '← BACK TO EXTERIOR'}
+      </button>
+    </div>
   )
 }
 
