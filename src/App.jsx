@@ -8,15 +8,16 @@ import Events from './pages/events'
 import MatchDetails from './pages/MatchDetails'
 import Stadium from './pages/Stadium'
 import Booking from './pages/Booking'
+import Cinema from './pages/Cinema'
 
 function App() {
   const location = useLocation()
 
-  // Hide navbar on the 3D stadium page
   const hideNavbar =
     /^\/match\/[^/]+\/stadium\/?$/.test(location.pathname) ||
     /^\/booking\/[^/]+\/?$/.test(location.pathname) ||
-    /^\/booking\/[^/]+\/confirmation\/?$/.test(location.pathname)
+    /^\/booking\/[^/]+\/confirmation\/?$/.test(location.pathname) ||
+    /^\/cinema\/?$/.test(location.pathname)
 
   return (
     <div className="app">
@@ -30,6 +31,11 @@ function App() {
         <Route path="/match/:id/stadium" element={<Stadium />} />
         <Route path="/booking/:id" element={<Booking />} />
         <Route path="/booking/:id/confirmation" element={<BookingConfirmation />} />
+
+        {/* CINEMA */}
+
+        <Route path="/cinema" element={<Cinema />} />
+
       </Routes>
 
     </div>

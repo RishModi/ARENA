@@ -27,7 +27,7 @@ const categories = [
     icon: Trophy,
     className: 'sports',
     count: 'LIVE & UPCOMING',
-    link: '/events',
+    link: '/cinema',
   },
   {
     title: 'Movies',
@@ -77,6 +77,7 @@ const trending = [
     description: 'Find your next cinematic experience.',
     icon: Clapperboard,
     className: 'trend-movies',
+    link: '/cinema',
   },
   {
     category: 'LIVE ENTERTAINMENT',
@@ -402,7 +403,7 @@ function Home() {
             <p>Find the next movie you'll remember.</p>
           </div>
 
-          <Link to="/events" className="view-all-btn">
+          <Link to="/cinema" className="view-all-btn">
             Explore Movies <ArrowUpRight size={16} />
           </Link>
         </div>
@@ -420,7 +421,7 @@ function Home() {
               for a whole new way to experience cinema.
             </p>
 
-            <Link to="/events" className="text-action">
+            <Link to="/cinema" className="text-action">
               Discover Movies <ArrowUpRight size={17} />
             </Link>
           </div>
@@ -491,7 +492,7 @@ function Home() {
 
             return (
               <Link
-                to="/events"
+                to={item.link || '/events'}
                 className={`trending-card ${item.className}`}
                 key={item.title}
               >
