@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Canvas, useFrame } from '@react-three/fiber'
 
@@ -1417,13 +1417,21 @@ import CinemaControls from './CinemaControls'
 import { CINEMA_MOVIES } from './CinemaLobby'
 
 // ==========================================
-// CAMERA TRANSITION
+// CINEMATIC CAMERA TRANSITION
 // ==========================================
 
 function CinemaCameraTransition({ view, controlsRef }) {
   const initialized = useRef(false)
-  const previousView = useRef(view)
-  const transitionActive = useRef(false)
+  const previousView = useRef('exterior')
+
+  const transition = useRef({
+    active: false,
+    startTime: 0,
+    duration: 2.8,
+
+    fromPosition: new THREE.Vector3(),
+    fromTarget: new THREE.Vector3(),
+  })
 
   const destinations = useRef({
     exterior: {
@@ -1437,68 +1445,124 @@ function CinemaCameraTransition({ view, controlsRef }) {
     },
 
     auditorium: {
-      position: new THREE.Vector3(0, 8, 24),
-      target: new THREE.Vector3(0, 5, -3),
+      // Camera is now INSIDE the auditorium.
+      // Rear wall is at Z = 18.
+      position: new THREE.Vector3(0, 7, 13),
+
+      // Look toward the screen and seating area.
+      target: new THREE.Vector3(0, 5, -7),
     },
   })
 
-  useEffect(() => {
-    if (previousView.current === view) return
-
-    previousView.current = view
-    transitionActive.current = true
-
-    if (controlsRef.current) {
-      controlsRef.current.enabled = false
-    }
-  }, [view, controlsRef])
-
-  useFrame(({ camera }) => {
+  useFrame(({ camera, clock }) => {
     const controls = controlsRef.current
 
     if (!controls) return
 
+    // --------------------------------------
+    // INITIAL CAMERA SETUP
+    // --------------------------------------
+
     if (!initialized.current) {
-      controls.target.copy(
-        destinations.current.exterior.target
-      )
+      const initial = destinations.current.exterior
+
+      camera.position.copy(initial.position)
+      controls.target.copy(initial.target)
 
       controls.update()
 
       initialized.current = true
+      previousView.current = view
+
       return
     }
 
-    if (!transitionActive.current) return
+    // --------------------------------------
+    // START A NEW TRANSITION
+    // --------------------------------------
+
+    if (previousView.current !== view) {
+      previousView.current = view
+
+      const currentTransition = transition.current
+
+      currentTransition.fromPosition.copy(camera.position)
+      currentTransition.fromTarget.copy(controls.target)
+
+      currentTransition.startTime = clock.elapsedTime
+      currentTransition.active = true
+
+      controls.enabled = false
+    }
+
+    if (!transition.current.active) return
+
+    // --------------------------------------
+    // DESTINATION
+    // --------------------------------------
 
     const destination = destinations.current[view]
 
-    camera.position.lerp(
-      destination.position,
-      0.055
+    if (!destination) return
+
+    const currentTransition = transition.current
+
+    // --------------------------------------
+    // TIME-BASED SMOOTH ANIMATION
+    // --------------------------------------
+
+    const elapsed =
+      clock.elapsedTime - currentTransition.startTime
+
+    const progress = THREE.MathUtils.clamp(
+      elapsed / currentTransition.duration,
+      0,
+      1
     )
 
-    controls.target.lerp(
+    // Quintic smoothstep:
+    // Smooth acceleration and smooth deceleration.
+
+    const eased =
+      progress * progress * progress *
+      (progress * (progress * 6 - 15) + 10)
+
+    // --------------------------------------
+    // CAMERA MOVEMENT
+    // --------------------------------------
+
+    camera.position.lerpVectors(
+      currentTransition.fromPosition,
+      destination.position,
+      eased
+    )
+
+    // --------------------------------------
+    // CAMERA LOOK DIRECTION
+    // --------------------------------------
+
+    controls.target.lerpVectors(
+      currentTransition.fromTarget,
       destination.target,
-      0.055
+      eased
     )
 
     controls.update()
 
-    const positionReached =
-      camera.position.distanceTo(destination.position) < 0.025
+    // --------------------------------------
+    // COMPLETE TRANSITION
+    // --------------------------------------
 
-    const targetReached =
-      controls.target.distanceTo(destination.target) < 0.025
-
-    if (positionReached && targetReached) {
+    if (progress >= 1) {
       camera.position.copy(destination.position)
+
       controls.target.copy(destination.target)
 
-      transitionActive.current = false
+      controls.update()
+
+      currentTransition.active = false
 
       controls.enabled = true
-      controls.update()
     }
   })
 
