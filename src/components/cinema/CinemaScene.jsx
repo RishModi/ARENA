@@ -1409,7 +1409,15 @@ function CinemaModel() {
 }
 
 // ==========================================
-// CINEMA CAMERA TRANSITION
+// CINEMA BOOKING FLOW
+// ==========================================
+
+import CinemaAuditorium from './CinemaAuditorium'
+import CinemaControls from './CinemaControls'
+import { CINEMA_MOVIES } from './CinemaLobby'
+
+// ==========================================
+// CAMERA TRANSITION
 // ==========================================
 
 function CinemaCameraTransition({ view, controlsRef }) {
@@ -1417,23 +1425,23 @@ function CinemaCameraTransition({ view, controlsRef }) {
   const previousView = useRef(view)
   const transitionActive = useRef(false)
 
-  const exteriorPosition = useRef(
-    new THREE.Vector3(0, 16, 49)
-  )
+  const destinations = useRef({
+    exterior: {
+      position: new THREE.Vector3(0, 16, 49),
+      target: new THREE.Vector3(0, 5, 5),
+    },
 
-  const exteriorTarget = useRef(
-    new THREE.Vector3(0, 5, 5)
-  )
+    lobby: {
+      position: new THREE.Vector3(0, 4, 4),
+      target: new THREE.Vector3(0, 2, -5),
+    },
 
-  const lobbyPosition = useRef(
-    new THREE.Vector3(0, 4, 4)
-  )
+    auditorium: {
+      position: new THREE.Vector3(0, 8, 24),
+      target: new THREE.Vector3(0, 5, -3),
+    },
+  })
 
-  const lobbyTarget = useRef(
-    new THREE.Vector3(0, 2, -5)
-  )
-
-  // Start transition only when the view changes
   useEffect(() => {
     if (previousView.current === view) return
 
@@ -1450,52 +1458,46 @@ function CinemaCameraTransition({ view, controlsRef }) {
 
     if (!controls) return
 
-    // Set initial camera target once
     if (!initialized.current) {
-      controls.target.set(0, 5, 5)
+      controls.target.copy(
+        destinations.current.exterior.target
+      )
+
       controls.update()
 
       initialized.current = true
       return
     }
 
-    // IMPORTANT: Do not move the camera after transition ends
     if (!transitionActive.current) return
 
-    const destinationPosition =
-      view === 'lobby'
-        ? lobbyPosition.current
-        : exteriorPosition.current
+    const destination = destinations.current[view]
 
-    const destinationTarget =
-      view === 'lobby'
-        ? lobbyTarget.current
-        : exteriorTarget.current
+    camera.position.lerp(
+      destination.position,
+      0.055
+    )
 
-    // Smooth camera movement
-    camera.position.lerp(destinationPosition, 0.055)
-
-    controls.target.lerp(destinationTarget, 0.055)
+    controls.target.lerp(
+      destination.target,
+      0.055
+    )
 
     controls.update()
 
-    // Check whether transition is complete
     const positionReached =
-      camera.position.distanceTo(destinationPosition) < 0.025
+      camera.position.distanceTo(destination.position) < 0.025
 
     const targetReached =
-      controls.target.distanceTo(destinationTarget) < 0.025
+      controls.target.distanceTo(destination.target) < 0.025
 
     if (positionReached && targetReached) {
-      camera.position.copy(destinationPosition)
-
-      controls.target.copy(destinationTarget)
+      camera.position.copy(destination.position)
+      controls.target.copy(destination.target)
 
       transitionActive.current = false
 
-      // Give control back to the user
       controls.enabled = true
-
       controls.update()
     }
   })
@@ -1503,15 +1505,389 @@ function CinemaCameraTransition({ view, controlsRef }) {
   return null
 }
 
+// ==========================================
+// LOBBY LIGHTING
+// ==========================================
+
+function LobbyEnvironment() {
+  return (
+    <>
+      <color attach="background" args={['#29272A']} />
+
+      <fog attach="fog" args={['#29272A', 35, 85]} />
+
+      <ambientLight intensity={0.9} />
+
+      <hemisphereLight
+        skyColor="#E7D7BD"
+        groundColor="#321923"
+        intensity={1.2}
+      />
+
+      <directionalLight
+        position={[8, 15, 10]}
+        intensity={1.5}
+        castShadow
+      />
+
+      <pointLight
+        position={[0, 7, 0]}
+        color="#E9CC91"
+        intensity={25}
+        distance={30}
+      />
+
+      <pointLight
+        position={[-8, 4, -5]}
+        color="#C77A80"
+        intensity={8}
+        distance={18}
+      />
+
+      <pointLight
+        position={[8, 4, -5]}
+        color="#E7B77B"
+        intensity={8}
+        distance={18}
+      />
+    </>
+  )
+}
 
 // ==========================================
-// CINEMA SCENE
+// AUDITORIUM ENVIRONMENT
+// ==========================================
+
+function AuditoriumEnvironment() {
+  return (
+    <>
+      <color attach="background" args={['#171419']} />
+
+      <fog attach="fog" args={['#171419', 35, 85]} />
+    </>
+  )
+}
+
+// ==========================================
+// SEAT PRICING
+// ==========================================
+
+const SEAT_PRICES = {
+  silver: 180,
+  gold: 280,
+  recliner: 400,
+}
+
+function getSeatCategory(seatId) {
+  const rowLetter = seatId.charAt(0)
+  const rowIndex = rowLetter.charCodeAt(0) - 65
+
+  if (rowIndex < 3) return 'silver'
+  if (rowIndex < 6) return 'gold'
+
+  return 'recliner'
+}
+
+function calculateSeatTotal(seats) {
+  return seats.reduce((total, seatId) => {
+    const category = getSeatCategory(seatId)
+
+    return total + SEAT_PRICES[category]
+  }, 0)
+}
+
+function getSeatBreakdown(seats) {
+  const breakdown = {
+    silver: 0,
+    gold: 0,
+    recliner: 0,
+  }
+
+  seats.forEach((seatId) => {
+    breakdown[getSeatCategory(seatId)] += 1
+  })
+
+  return breakdown
+}
+
+// ==========================================
+// BOOKING SUMMARY
+// ==========================================
+
+function BookingSummary({
+  movie,
+  seats,
+  onBack,
+  onConfirm,
+}) {
+  const breakdown = getSeatBreakdown(seats)
+  const total = calculateSeatTotal(seats)
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        inset: 0,
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+        background: 'rgba(12,10,13,0.62)',
+        backdropFilter: 'blur(9px)',
+        zIndex: 20,
+        padding: 20,
+      }}
+    >
+      <div
+        style={{
+          width: 'min(440px, 94vw)',
+          padding: 30,
+          borderRadius: 18,
+          border: '1px solid rgba(233,204,145,0.4)',
+          background: 'rgba(40,25,32,0.96)',
+          color: '#F1E5D2',
+          boxShadow: '0 20px 70px rgba(0,0,0,0.45)',
+        }}
+      >
+        <div
+          style={{
+            color: '#E9CC91',
+            letterSpacing: 3,
+            fontSize: 11,
+            marginBottom: 12,
+          }}
+        >
+          BOOKING SUMMARY
+        </div>
+
+        <h2
+          style={{
+            fontFamily: 'Georgia, serif',
+            fontWeight: 400,
+            fontSize: 27,
+            margin: '0 0 8px',
+          }}
+        >
+          {movie?.title}
+        </h2>
+
+        <p
+          style={{
+            color: '#BEB0A1',
+            fontSize: 13,
+            marginBottom: 24,
+          }}
+        >
+          {movie?.language} · {movie?.duration}
+        </p>
+
+        <div
+          style={{
+            borderTop: '1px solid rgba(233,204,145,0.2)',
+            borderBottom: '1px solid rgba(233,204,145,0.2)',
+            padding: '18px 0',
+            marginBottom: 20,
+          }}
+        >
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              marginBottom: 15,
+            }}
+          >
+            <span>Selected seats</span>
+            <strong>{seats.join(', ')}</strong>
+          </div>
+
+          {breakdown.silver > 0 && (
+            <PriceRow
+              label={`Silver × ${breakdown.silver}`}
+              amount={breakdown.silver * SEAT_PRICES.silver}
+            />
+          )}
+
+          {breakdown.gold > 0 && (
+            <PriceRow
+              label={`Gold × ${breakdown.gold}`}
+              amount={breakdown.gold * SEAT_PRICES.gold}
+            />
+          )}
+
+          {breakdown.recliner > 0 && (
+            <PriceRow
+              label={`Recliner × ${breakdown.recliner}`}
+              amount={breakdown.recliner * SEAT_PRICES.recliner}
+            />
+          )}
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            marginBottom: 25,
+          }}
+        >
+          <span style={{ fontSize: 15 }}>
+            Total amount
+          </span>
+
+          <strong
+            style={{
+              fontSize: 26,
+              color: '#E9CC91',
+            }}
+          >
+            ₹{total.toLocaleString('en-IN')}
+          </strong>
+        </div>
+
+        <button
+          onClick={onConfirm}
+          style={summaryButtonStyle}
+        >
+          CONFIRM BOOKING
+        </button>
+
+        <button
+          onClick={onBack}
+          style={{
+            ...summaryButtonStyle,
+            background: 'transparent',
+            border: '1px solid rgba(233,204,145,0.35)',
+            color: '#E9CC91',
+            marginTop: 10,
+          }}
+        >
+          ← BACK TO SEATS
+        </button>
+      </div>
+    </div>
+  )
+}
+
+function PriceRow({ label, amount }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        color: '#C9B69A',
+        fontSize: 13,
+        marginTop: 10,
+      }}
+    >
+      <span>{label}</span>
+      <span>₹{amount.toLocaleString('en-IN')}</span>
+    </div>
+  )
+}
+
+const summaryButtonStyle = {
+  width: '100%',
+  padding: '14px 18px',
+  border: '1px solid rgba(233,204,145,0.65)',
+  borderRadius: 8,
+  background: 'linear-gradient(135deg,#8A5B45,#542638)',
+  color: '#F8E5C5',
+  fontWeight: 600,
+  letterSpacing: 1.5,
+  cursor: 'pointer',
+}
+
+// ==========================================
+// MAIN CINEMA SCENE
 // ==========================================
 
 function CinemaScene() {
   const controlsRef = useRef()
 
   const [view, setView] = useState('exterior')
+
+  const [bookingStep, setBookingStep] = useState('movie')
+
+  const [selectedMovie, setSelectedMovie] = useState(null)
+
+  const [ticketQuantity, setTicketQuantity] = useState(2)
+
+  const [selectedSeats, setSelectedSeats] = useState([])
+
+  const [bookingConfirmed, setBookingConfirmed] = useState(false)
+
+  // ----------------------------------------
+  // MOVIE SELECTION
+  // ----------------------------------------
+
+  const handleMovieSelect = (movie) => {
+    setSelectedMovie(movie)
+
+    setTicketQuantity(2)
+    setSelectedSeats([])
+
+    setBookingStep('quantity')
+  }
+
+  // ----------------------------------------
+  // TICKET QUANTITY
+  // ----------------------------------------
+
+  const handleQuantityContinue = () => {
+    setSelectedSeats([])
+
+    setBookingStep('seats')
+    setView('auditorium')
+  }
+
+  // ----------------------------------------
+  // SEAT SELECTION
+  // ----------------------------------------
+
+  const handleSeatSelect = (seatId) => {
+    setSelectedSeats((current) => {
+      if (current.includes(seatId)) {
+        return current.filter((seat) => seat !== seatId)
+      }
+
+      if (current.length >= ticketQuantity) {
+        return current
+      }
+
+      return [...current, seatId]
+    })
+  }
+
+  // ----------------------------------------
+  // BACK NAVIGATION
+  // ----------------------------------------
+
+  const handleBackToLobby = () => {
+    setView('lobby')
+    setBookingStep('quantity')
+  }
+
+  const handleBackToSeats = () => {
+    setBookingStep('seats')
+  }
+
+  // ----------------------------------------
+  // FINAL BOOKING
+  // ----------------------------------------
+
+  const handleBookingConfirm = () => {
+    setBookingConfirmed(true)
+  }
+
+  // CinemaControls accepts a single price.
+  // We pass the average selected-seat price so
+  // its displayed total matches the category total.
+
+  const selectedTotal = calculateSeatTotal(selectedSeats)
+
+  const averageSeatPrice =
+    selectedSeats.length > 0
+      ? selectedTotal / selectedSeats.length
+      : SEAT_PRICES.silver
 
   return (
     <div
@@ -1521,9 +1897,9 @@ function CinemaScene() {
         minHeight: '600px',
         position: 'relative',
         overflow: 'hidden',
+        background: '#171419',
       }}
     >
-
       <Canvas
         shadows
         camera={{
@@ -1538,147 +1914,260 @@ function CinemaScene() {
           powerPreference: 'high-performance',
         }}
       >
-
         {/* EXTERIOR */}
 
         {view === 'exterior' && <CinemaModel />}
 
-
-        {/* INTERIOR LOBBY */}
+        {/* LOBBY */}
 
         {view === 'lobby' && (
           <>
-            <color
-              attach="background"
-              args={['#29272A']}
-            />
-
-            <fog
-              attach="fog"
-              args={['#29272A', 35, 85]}
-            />
-
-            <ambientLight intensity={0.9} />
-
-            <hemisphereLight
-              skyColor="#E7D7BD"
-              groundColor="#321923"
-              intensity={1.2}
-            />
-
-            <directionalLight
-              position={[8, 15, 10]}
-              intensity={1.5}
-              castShadow
-            />
-
-            <pointLight
-              position={[0, 7, 0]}
-              color="#E9CC91"
-              intensity={25}
-              distance={30}
-            />
-
-            <pointLight
-              position={[-8, 4, -5]}
-              color="#C77A80"
-              intensity={8}
-              distance={18}
-            />
-
-            <pointLight
-              position={[8, 4, -5]}
-              color="#E7B77B"
-              intensity={8}
-              distance={18}
-            />
+            <LobbyEnvironment />
 
             <group scale={[0.65, 0.75, 0.55]}>
-              <CinemaLobby />
+              <CinemaLobby
+                onMovieSelect={handleMovieSelect}
+              />
             </group>
           </>
         )}
 
+        {/* AUDITORIUM */}
 
-        {/* CAMERA TRANSITION */}
+        {view === 'auditorium' && (
+          <>
+            <AuditoriumEnvironment />
+
+            <CinemaAuditorium
+              movieTitle={selectedMovie?.title || 'NOW SHOWING'}
+              selectedSeats={selectedSeats}
+              occupiedSeats={[]}
+              onSeatSelect={handleSeatSelect}
+              maxSelectable={ticketQuantity}
+              rows={8}
+              seatsPerRow={12}
+            />
+          </>
+        )}
+
+        {/* CAMERA */}
 
         <CinemaCameraTransition
           view={view}
           controlsRef={controlsRef}
         />
 
-
-        {/* 360 DEGREE ORBIT CONTROLS */}
+        {/* ORBIT CONTROLS */}
 
         <OrbitControls
           ref={controlsRef}
           makeDefault
-
-          enableRotate={true}
+          enableRotate
           enablePan={false}
-          enableZoom={true}
-
-          enableDamping={true}
+          enableZoom
+          enableDamping
           dampingFactor={0.06}
-
           minDistance={3}
           maxDistance={65}
-
-          // Vertical viewing range
           minPolarAngle={0.08}
           maxPolarAngle={Math.PI * 0.75}
-
-          // UNRESTRICTED HORIZONTAL ROTATION
           minAzimuthAngle={-Infinity}
           maxAzimuthAngle={Infinity}
         />
-
       </Canvas>
 
+      {/* ================================== */}
+      {/* NAVIGATION */}
+      {/* ================================== */}
 
-      {/* NAVIGATION BUTTON */}
+      {!bookingConfirmed && (
+        <>
+          {view === 'exterior' && (
+            <button
+              onClick={() => setView('lobby')}
+              style={navigationButtonStyle}
+            >
+              ENTER CINEMA →
+            </button>
+          )}
 
-      <button
-        onClick={() => {
-          setView((current) =>
-            current === 'exterior'
-              ? 'lobby'
-              : 'exterior'
-          )
-        }}
-        style={{
-          position: 'absolute',
-          bottom: '35px',
-          left: '50%',
-          transform: 'translateX(-50%)',
+          {view === 'lobby' && (
+            <button
+              onClick={() => {
+                setView('exterior')
+                setBookingStep('movie')
+                setSelectedMovie(null)
+              }}
+              style={navigationButtonStyle}
+            >
+              ← BACK TO EXTERIOR
+            </button>
+          )}
 
-          padding: '15px 34px',
+          {view === 'auditorium' && (
+            <button
+              onClick={handleBackToLobby}
+              style={navigationButtonStyle}
+            >
+              ← BACK TO MOVIES
+            </button>
+          )}
+        </>
+      )}
 
-          border: '1px solid rgba(233,204,145,0.7)',
-          borderRadius: '8px',
+      {/* ================================== */}
+      {/* QUANTITY PANEL */}
+      {/* ================================== */}
 
-          background: 'rgba(50,25,35,0.92)',
-          color: '#F1D6A5',
+      {view === 'lobby' && selectedMovie && (
+        <CinemaControls
+          mode="quantity"
+          movie={selectedMovie}
+          quantity={ticketQuantity}
+          onQuantityChange={setTicketQuantity}
+          maxTickets={8}
+          pricePerSeat={SEAT_PRICES.silver}
+          visible={bookingStep === 'quantity'}
+          onContinue={handleQuantityContinue}
+          onBack={() => {
+            setSelectedMovie(null)
+            setBookingStep('movie')
+          }}
+        />
+      )}
 
-          fontSize: '14px',
-          fontWeight: 600,
-          letterSpacing: '2px',
+      {/* ================================== */}
+      {/* SEAT SELECTION PANEL */}
+      {/* ================================== */}
 
-          cursor: 'pointer',
-          zIndex: 10,
+      {view === 'auditorium' && bookingStep === 'seats' && (
+        <CinemaControls
+          mode="seats"
+          movie={selectedMovie}
+          quantity={ticketQuantity}
+          ticketCount={ticketQuantity}
+          selectedSeats={selectedSeats}
+          pricePerSeat={averageSeatPrice}
+          maxTickets={ticketQuantity}
+          visible
+          onContinue={() => setBookingStep('summary')}
+          onBack={handleBackToLobby}
+        />
+      )}
 
-          backdropFilter: 'blur(15px)',
-          whiteSpace: 'nowrap',
-        }}
-      >
-        {view === 'exterior'
-          ? 'ENTER CINEMA →'
-          : '← BACK TO EXTERIOR'}
+      {/* ================================== */}
+      {/* BOOKING SUMMARY */}
+      {/* ================================== */}
 
-      </button>
+      {bookingStep === 'summary' && !bookingConfirmed && (
+        <BookingSummary
+          movie={selectedMovie}
+          seats={selectedSeats}
+          onBack={handleBackToSeats}
+          onConfirm={handleBookingConfirm}
+        />
+      )}
 
+      {/* ================================== */}
+      {/* CONFIRMATION */}
+      {/* ================================== */}
+
+      {bookingConfirmed && (
+        <div
+          style={{
+            position: 'absolute',
+            inset: 0,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            background: 'rgba(15,12,16,0.85)',
+            backdropFilter: 'blur(12px)',
+            zIndex: 30,
+            padding: 20,
+          }}
+        >
+          <div
+            style={{
+              maxWidth: 420,
+              width: '100%',
+              textAlign: 'center',
+              padding: 35,
+              borderRadius: 18,
+              background: '#321923',
+              border: '1px solid rgba(233,204,145,0.5)',
+              color: '#F1E5D2',
+            }}
+          >
+            <div
+              style={{
+                color: '#E9CC91',
+                fontSize: 12,
+                letterSpacing: 3,
+                marginBottom: 18,
+              }}
+            >
+              BOOKING CONFIRMED
+            </div>
+
+            <h2
+              style={{
+                fontFamily: 'Georgia,serif',
+                fontSize: 30,
+                fontWeight: 400,
+              }}
+            >
+              Enjoy the show!
+            </h2>
+
+            <p style={{ color: '#C9B69A' }}>
+              {selectedMovie?.title}
+            </p>
+
+            <p style={{ marginTop: 18 }}>
+              Seats: {selectedSeats.join(', ')}
+            </p>
+
+            <h2 style={{ color: '#E9CC91' }}>
+              ₹{selectedTotal.toLocaleString('en-IN')}
+            </h2>
+
+            <button
+              onClick={() => {
+                setBookingConfirmed(false)
+                setSelectedMovie(null)
+                setSelectedSeats([])
+                setTicketQuantity(2)
+                setBookingStep('movie')
+                setView('exterior')
+              }}
+              style={summaryButtonStyle}
+            >
+              RETURN TO CINEMA
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   )
+}
+
+const navigationButtonStyle = {
+  position: 'absolute',
+  top: '24px',
+  left: '24px',
+  zIndex: 100,
+  padding: '13px 24px',
+  borderRadius: '12px',
+  border: '1px solid rgba(217, 183, 121, 0.55)',
+  background: 'rgba(50, 25, 35, 0.88)',
+  color: '#F1D5A0',
+  fontSize: '13px',
+  fontWeight: 600,
+  letterSpacing: '1px',
+  cursor: 'pointer',
+  backdropFilter: 'blur(14px)',
+  WebkitBackdropFilter: 'blur(14px)',
+  transition: 'all 0.3s ease',
 }
 
 export default CinemaScene
