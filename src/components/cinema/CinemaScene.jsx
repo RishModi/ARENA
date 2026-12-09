@@ -1974,8 +1974,9 @@ function CinemaScene() {
         }}
         dpr={[1, 1.5]}
         gl={{
-          antialias: true,
+          antialias: false,
           powerPreference: 'high-performance',
+          alpha: false,
         }}
       >
         {/* EXTERIOR */}

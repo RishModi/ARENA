@@ -1,5 +1,3 @@
-import { useMemo } from 'react'
-
 import {
   RoundedBox,
   Text,
@@ -9,7 +7,7 @@ import CinemaScreen from './CinemaScreen'
 import CinemaSeats from './CinemaSeats'
 
 // ==========================================
-// CINEMA AUDITORIUM COLOUR PALETTE
+// COLOUR PALETTE
 // ==========================================
 
 const COLORS = {
@@ -30,22 +28,27 @@ const COLORS = {
 }
 
 // ==========================================
+// SEATING DIMENSIONS
+// Must match CinemaSeats.jsx
+// ==========================================
+
+const ROW_SPACING = 2.05
+const ROW_RISE = 0.42
+
+// ==========================================
 // MAIN FLOOR
 // ==========================================
 
 function AuditoriumFloor() {
   return (
     <group>
-      <mesh
-        position={[0, -0.35, 1]}
-        receiveShadow
-      >
+      <mesh position={[0, -0.35, 1]}>
         <boxGeometry args={[29, 0.7, 36]} />
 
         <meshStandardMaterial
           color={COLORS.floor}
-          roughness={0.3}
-          metalness={0.18}
+          roughness={0.4}
+          metalness={0.12}
         />
       </mesh>
 
@@ -53,24 +56,23 @@ function AuditoriumFloor() {
       <RoundedBox
         args={[23, 0.65, 3.2]}
         radius={0.16}
-        smoothness={6}
+        smoothness={3}
         position={[0, 0.05, -12]}
-        receiveShadow
       >
         <meshStandardMaterial
           color={COLORS.burgundyDark}
-          roughness={0.48}
+          roughness={0.55}
         />
       </RoundedBox>
 
-      {/* Stage gold trim */}
+      {/* Gold trim */}
       <mesh position={[0, 0.39, -10.4]}>
         <boxGeometry args={[22.8, 0.055, 0.07]} />
 
         <meshStandardMaterial
           color={COLORS.gold}
-          metalness={0.8}
-          roughness={0.25}
+          metalness={0.7}
+          roughness={0.3}
         />
       </mesh>
     </group>
@@ -86,19 +88,18 @@ function AcousticWall({ side }) {
 
   return (
     <group position={[x, 7, 1]}>
-      {/* Main acoustic wall */}
       <RoundedBox
         args={[0.65, 14, 34]}
         radius={0.12}
-        smoothness={5}
+        smoothness={3}
       >
         <meshStandardMaterial
           color={COLORS.burgundyDark}
-          roughness={0.85}
+          roughness={0.9}
         />
       </RoundedBox>
 
-      {/* Decorative acoustic panels */}
+      {/* Acoustic panels */}
       {Array.from({ length: 9 }).map((_, index) => (
         <group
           key={index}
@@ -111,7 +112,7 @@ function AcousticWall({ side }) {
           <RoundedBox
             args={[0.12, 8.2, 1.9]}
             radius={0.055}
-            smoothness={4}
+            smoothness={2}
           >
             <meshStandardMaterial
               color={
@@ -123,41 +124,44 @@ function AcousticWall({ side }) {
             />
           </RoundedBox>
 
-          {/* Vertical gold detailing */}
-          <mesh
-            position={[-side * 0.075, 0, -0.95]}
-          >
+          <mesh position={[-side * 0.075, 0, -0.95]}>
             <boxGeometry args={[0.045, 8.2, 0.035]} />
 
             <meshStandardMaterial
               color={COLORS.gold}
-              metalness={0.8}
-              roughness={0.3}
+              metalness={0.65}
+              roughness={0.35}
             />
           </mesh>
         </group>
       ))}
 
-      {/* Lower wall trim */}
+      {/* Lower gold trim */}
       <mesh position={[-side * 0.36, -5.9, 0]}>
         <boxGeometry args={[0.12, 0.12, 34]} />
 
         <meshStandardMaterial
           color={COLORS.gold}
-          metalness={0.8}
-          roughness={0.25}
+          metalness={0.7}
+          roughness={0.3}
         />
       </mesh>
 
-      {/* Side ambient lights */}
+      {/* Emissive side lighting instead of point lights */}
       {[-12, -5, 2, 9, 14].map((z, index) => (
-        <pointLight
+        <mesh
           key={index}
           position={[-side * 0.65, -2.8, z]}
-          color="#E9CC91"
-          intensity={1.1}
-          distance={4}
-        />
+        >
+          <boxGeometry args={[0.035, 0.12, 0.55]} />
+
+          <meshStandardMaterial
+            color={COLORS.champagne}
+            emissive={COLORS.champagne}
+            emissiveIntensity={1.2}
+            toneMapped={false}
+          />
+        </mesh>
       ))}
     </group>
   )
@@ -173,29 +177,28 @@ function RearWall() {
       <RoundedBox
         args={[28, 14, 0.7]}
         radius={0.12}
-        smoothness={5}
+        smoothness={3}
       >
         <meshStandardMaterial
           color={COLORS.burgundyDark}
-          roughness={0.85}
+          roughness={0.9}
         />
       </RoundedBox>
 
-      {/* Decorative central panel */}
       <RoundedBox
         args={[12, 7, 0.18]}
         radius={0.12}
-        smoothness={6}
+        smoothness={3}
         position={[0, 0, -0.46]}
       >
         <meshStandardMaterial
           color={COLORS.burgundy}
-          roughness={0.7}
+          roughness={0.75}
         />
       </RoundedBox>
 
       <Text
-        position={[0, 0, -0.35]}
+        position={[0, 0, -0.55]}
         fontSize={0.85}
         color={COLORS.champagne}
         anchorX="center"
@@ -205,7 +208,6 @@ function RearWall() {
         THE CINEMA EXPERIENCE
       </Text>
 
-      {/* Gold architectural lines */}
       {[-10, -7, 7, 10].map((x) => (
         <mesh
           key={x}
@@ -215,8 +217,8 @@ function RearWall() {
 
           <meshStandardMaterial
             color={COLORS.gold}
-            metalness={0.8}
-            roughness={0.25}
+            metalness={0.7}
+            roughness={0.3}
           />
         </mesh>
       ))}
@@ -231,13 +233,12 @@ function RearWall() {
 function AuditoriumCeiling() {
   return (
     <group>
-      {/* Ceiling structure */}
       <mesh position={[0, 14.5, 1]}>
         <boxGeometry args={[29, 0.7, 36]} />
 
         <meshStandardMaterial
           color="#211D22"
-          roughness={0.85}
+          roughness={0.9}
         />
       </mesh>
 
@@ -252,35 +253,28 @@ function AuditoriumCeiling() {
           <meshStandardMaterial
             color={COLORS.gold}
             emissive={COLORS.gold}
-            emissiveIntensity={0.3}
-            metalness={0.8}
+            emissiveIntensity={0.45}
+            toneMapped={false}
           />
         </mesh>
       ))}
 
-      {/* Recessed ceiling lights */}
+      {/* Recessed emissive lights */}
       {[-11, -7, -3, 3, 7, 11].map((x) =>
         [-10, -3, 4, 11].map((z) => (
-          <group key={`${x}-${z}`}>
-            <mesh position={[x, 14.08, z]}>
-              <cylinderGeometry
-                args={[0.16, 0.16, 0.08, 24]}
-              />
+          <mesh
+            key={`${x}-${z}`}
+            position={[x, 14.08, z]}
+          >
+            <cylinderGeometry args={[0.16, 0.16, 0.08, 8]} />
 
-              <meshStandardMaterial
-                color={COLORS.champagne}
-                emissive={COLORS.champagne}
-                emissiveIntensity={0.55}
-              />
-            </mesh>
-
-            <pointLight
-              position={[x, 13.8, z]}
-              color="#E9CC91"
-              intensity={0.45}
-              distance={5}
+            <meshStandardMaterial
+              color={COLORS.champagne}
+              emissive={COLORS.champagne}
+              emissiveIntensity={0.8}
+              toneMapped={false}
             />
-          </group>
+          </mesh>
         ))
       )}
     </group>
@@ -288,55 +282,50 @@ function AuditoriumCeiling() {
 }
 
 // ==========================================
-// SEATING PLATFORM
+// STEPPED SEATING PLATFORMS
 // ==========================================
 
-function SeatingPlatforms() {
-  const platforms = useMemo(
-    () =>
-      Array.from({ length: 8 }).map((_, index) => ({
-        z: -5 + index * 2.05,
-        y: index * 0.16,
-      })),
-    []
-  )
-
+function SeatingPlatforms({ rows }) {
   return (
     <group>
-      {platforms.map((platform, index) => (
-        <group
-          key={index}
-          position={[0, platform.y, platform.z]}
-        >
-          {/* Raised row platform */}
-          <mesh
-            position={[0, -0.04, 0]}
-            receiveShadow
+      {Array.from({ length: rows }).map((_, index) => {
+        const rowHeight = index * ROW_RISE
+        const rowZ = -5 + index * ROW_SPACING
+
+        return (
+          <group
+            key={index}
+            position={[0, rowHeight, rowZ]}
           >
-            <boxGeometry args={[26, 0.22, 1.85]} />
+            {/* Platform top aligns with seat base */}
+            <mesh position={[0, -0.11, 0]}>
+              <boxGeometry args={[26, 0.22, 1.85]} />
 
-            <meshStandardMaterial
-              color={
-                index % 2 === 0
-                  ? '#39343A'
-                  : '#302C32'
-              }
-              roughness={0.55}
-            />
-          </mesh>
+              <meshStandardMaterial
+                color={
+                  index % 2 === 0
+                    ? '#39343A'
+                    : '#302C32'
+                }
+                roughness={0.6}
+              />
+            </mesh>
 
-          {/* Front gold edge */}
-          <mesh position={[0, 0.08, -0.9]}>
-            <boxGeometry args={[26, 0.055, 0.045]} />
+            {/* Gold front edge */}
+            <mesh position={[0, 0.015, -0.9]}>
+              <boxGeometry args={[26, 0.055, 0.045]} />
 
-            <meshStandardMaterial
-              color={COLORS.gold}
-              metalness={0.75}
-              roughness={0.25}
-            />
-          </mesh>
-        </group>
-      ))}
+              <meshStandardMaterial
+                color={COLORS.gold}
+                metalness={0.7}
+                roughness={0.3}
+                emissive={COLORS.gold}
+                emissiveIntensity={0.15}
+              />
+            </mesh>
+          </group>
+        )
+      })}
     </group>
   )
 }
@@ -345,91 +334,77 @@ function SeatingPlatforms() {
 // AISLE LIGHTS
 // ==========================================
 
-function AisleLights() {
+function AisleLights({ rows }) {
   const positions = []
 
-  for (let row = 0; row < 8; row++) {
-    const z = -5 + row * 2.05
+  for (let row = 0; row < rows; row++) {
+    const z = -5 + row * ROW_SPACING
+    const y = row * ROW_RISE + 0.08
 
-    positions.push([-12.1, z])
-    positions.push([-1.2, z])
-    positions.push([1.2, z])
-    positions.push([12.1, z])
+    positions.push([-12.1, y, z])
+    positions.push([-1.2, y, z])
+    positions.push([1.2, y, z])
+    positions.push([12.1, y, z])
   }
 
   return (
     <group>
-      {positions.map(([x, z], index) => (
-        <group
+      {positions.map(([x, y, z], index) => (
+        <mesh
           key={index}
-          position={[x, 0.1, z]}
+          position={[x, y, z]}
         >
-          <mesh>
-            <cylinderGeometry
-              args={[0.12, 0.12, 0.06, 20]}
-            />
+          <cylinderGeometry args={[0.12, 0.12, 0.06, 8]} />
 
-            <meshStandardMaterial
-              color={COLORS.champagne}
-              emissive={COLORS.champagne}
-              emissiveIntensity={0.8}
-            />
-          </mesh>
-
-          <pointLight
-            position={[0, 0.2, 0]}
-            color="#E9CC91"
-            intensity={0.3}
-            distance={2.5}
+          <meshStandardMaterial
+            color={COLORS.champagne}
+            emissive={COLORS.champagne}
+            emissiveIntensity={1}
+            toneMapped={false}
           />
-        </group>
+        </mesh>
       ))}
     </group>
   )
 }
 
 // ==========================================
-// AUDITORIUM LIGHTING
+// OPTIMISED AUDITORIUM LIGHTING
 // ==========================================
 
 function AuditoriumLighting() {
   return (
     <>
-      <ambientLight intensity={0.55} />
+      <ambientLight intensity={0.75} />
 
       <hemisphereLight
         skyColor="#E7D7BD"
         groundColor="#321923"
-        intensity={0.55}
+        intensity={0.45}
       />
 
       <directionalLight
         position={[0, 13, 8]}
-        intensity={0.65}
-        castShadow
+        intensity={0.7}
+        castShadow={false}
       />
 
-      {/* Warm screen illumination */}
+      {/* Main screen illumination */}
       <pointLight
         position={[0, 6, -9]}
         color="#E9CC91"
-        intensity={7}
-        distance={22}
+        intensity={4}
+        distance={20}
+        decay={2}
       />
 
-      {/* Ambient burgundy lighting */}
+      {/* Soft ambient illumination */}
       <pointLight
-        position={[-10, 8, 5]}
+        position={[0, 10, 7]}
         color="#754354"
-        intensity={3}
-        distance={18}
-      />
-
-      <pointLight
-        position={[10, 8, 5]}
-        color="#754354"
-        intensity={3}
-        distance={18}
+        intensity={2}
+        distance={24}
+        decay={2}
       />
     </>
   )
@@ -465,14 +440,12 @@ export default function CinemaAuditorium({
 
       <AuditoriumCeiling />
 
-      <SeatingPlatforms />
+      <SeatingPlatforms rows={rows} />
 
-      <AisleLights />
+      <AisleLights rows={rows} />
 
-      {/* Cinema screen */}
       <CinemaScreen movieTitle={movieTitle} />
 
-      {/* Interactive cinema seats */}
       <CinemaSeats
         rows={rows}
         seatsPerRow={seatsPerRow}
