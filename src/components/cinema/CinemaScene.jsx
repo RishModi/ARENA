@@ -1445,12 +1445,12 @@ function CinemaCameraTransition({ view, controlsRef }) {
     },
 
     auditorium: {
-      // Camera is now INSIDE the auditorium.
-      // Rear wall is at Z = 18.
-      position: new THREE.Vector3(0, 7, 13),
-
-      // Look toward the screen and seating area.
-      target: new THREE.Vector3(0, 5, -7),
+      // Start comfortably inside the central seating area.
+      // The orbit pivot stays near the middle of the room so the
+      // camera can rotate around the auditorium without requiring
+      // extreme zooming to get a useful view.
+      position: new THREE.Vector3(0, 5.2, 9),
+      target: new THREE.Vector3(0, 5, 1),
     },
   })
 
@@ -1561,6 +1561,21 @@ function CinemaCameraTransition({ view, controlsRef }) {
       controls.update()
 
       currentTransition.active = false
+
+      // Use a tighter orbit radius inside the auditorium. The pivot
+      // remains central, and unrestricted azimuth allows a full 360°
+      // horizontal view without the camera drifting outside the hall.
+      if (view === 'auditorium') {
+        controls.minDistance = 2.5
+        controls.maxDistance = 10.5
+        controls.minPolarAngle = 0.25
+        controls.maxPolarAngle = 2.35
+      } else {
+        controls.minDistance = 3
+        controls.maxDistance = 65
+        controls.minPolarAngle = 0.08
+        controls.maxPolarAngle = Math.PI * 0.75
+      }
 
       controls.enabled = true
     }
@@ -2050,7 +2065,14 @@ function CinemaScene() {
           {view === 'exterior' && (
             <button
               onClick={() => setView('lobby')}
-              style={navigationButtonStyle}
+              style={{
+                ...navigationButtonStyle,
+                top: 'auto',
+                left: '50%',
+                bottom: '32px',
+                transform: 'translateX(-50%)',
+                whiteSpace: 'nowrap',
+              }}
             >
               ENTER CINEMA →
             </button>
