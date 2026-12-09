@@ -20,35 +20,33 @@ function ActionButton({
   onClick,
   disabled = false,
   secondary = false,
+  compact = false,
 }) {
   return (
     <button
+      type="button"
       onClick={onClick}
       disabled={disabled}
       style={{
-        padding: '13px 24px',
+        padding: compact ? '10px 13px' : '12px 18px',
+        minHeight: compact ? 38 : 42,
         borderRadius: '8px',
         border: secondary
           ? '1px solid rgba(217,183,121,0.45)'
           : '1px solid rgba(233,204,145,0.8)',
-
         background: disabled
           ? 'rgba(100,100,100,0.2)'
           : secondary
             ? 'rgba(50,25,35,0.65)'
             : 'linear-gradient(135deg,#754354,#542638)',
-
         color: disabled ? '#777' : COLORS.champagne,
-
-        fontSize: '12px',
+        fontSize: compact ? '10px' : '11px',
         fontWeight: 700,
-        letterSpacing: '1.5px',
-
+        letterSpacing: compact ? '1px' : '1.3px',
         cursor: disabled ? 'not-allowed' : 'pointer',
-
         backdropFilter: 'blur(15px)',
-
         transition: 'all 0.25s ease',
+        whiteSpace: 'nowrap',
       }}
     >
       {children}
@@ -70,11 +68,12 @@ function QuantitySelector({
       style={{
         display: 'flex',
         alignItems: 'center',
-        gap: '22px',
-        marginTop: '22px',
+        gap: '18px',
+        marginTop: '14px',
       }}
     >
       <button
+        type="button"
         onClick={() => onChange(Math.max(1, quantity - 1))}
         disabled={quantity <= 1}
         style={quantityButtonStyle}
@@ -84,10 +83,10 @@ function QuantitySelector({
 
       <div
         style={{
-          minWidth: '35px',
+          minWidth: '30px',
           textAlign: 'center',
           color: COLORS.cream,
-          fontSize: '27px',
+          fontSize: '24px',
           fontWeight: 600,
         }}
       >
@@ -95,6 +94,7 @@ function QuantitySelector({
       </div>
 
       <button
+        type="button"
         onClick={() =>
           onChange(Math.min(maxTickets, quantity + 1))
         }
@@ -108,13 +108,13 @@ function QuantitySelector({
 }
 
 const quantityButtonStyle = {
-  width: '42px',
-  height: '42px',
+  width: '36px',
+  height: '36px',
   borderRadius: '50%',
   border: '1px solid rgba(217,183,121,0.6)',
   background: 'rgba(217,183,121,0.08)',
   color: COLORS.champagne,
-  fontSize: '23px',
+  fontSize: '21px',
   cursor: 'pointer',
 }
 
@@ -126,13 +126,14 @@ function GlassPanel({ children, style = {} }) {
   return (
     <div
       style={{
-        background: 'linear-gradient(145deg,rgba(50,25,35,0.94),rgba(35,27,32,0.88))',
+        background:
+          'linear-gradient(145deg,rgba(50,25,35,0.88),rgba(35,27,32,0.82))',
         border: '1px solid rgba(217,183,121,0.25)',
-        borderRadius: '15px',
-        padding: '25px',
+        borderRadius: '13px',
+        padding: '17px',
         color: COLORS.cream,
-        backdropFilter: 'blur(22px)',
-        boxShadow: '0 15px 50px rgba(0,0,0,0.3)',
+        backdropFilter: 'blur(20px)',
+        boxShadow: '0 12px 38px rgba(0,0,0,0.28)',
         ...style,
       }}
     >
@@ -145,16 +146,16 @@ function GlassPanel({ children, style = {} }) {
 // MOVIE INFORMATION
 // ==========================================
 
-function MovieInformation({ movie }) {
+function MovieInformation({ movie, compact = false }) {
   if (!movie) return null
 
   return (
     <div
       style={{
         display: 'flex',
-        gap: '15px',
+        gap: compact ? '10px' : '13px',
         alignItems: 'center',
-        marginTop: '20px',
+        marginTop: compact ? '12px' : '16px',
       }}
     >
       {movie.poster && (
@@ -162,22 +163,24 @@ function MovieInformation({ movie }) {
           src={movie.poster}
           alt={movie.title}
           style={{
-            width: '75px',
-            height: '105px',
+            width: compact ? '48px' : '62px',
+            height: compact ? '66px' : '86px',
             objectFit: 'cover',
-            borderRadius: '7px',
+            borderRadius: '6px',
             border: '1px solid rgba(217,183,121,0.4)',
+            flexShrink: 0,
           }}
         />
       )}
 
-      <div>
+      <div style={{ minWidth: 0 }}>
         <div
           style={{
             color: COLORS.champagne,
-            fontSize: '17px',
+            fontSize: compact ? '14px' : '16px',
             fontWeight: 700,
-            marginBottom: '7px',
+            marginBottom: '4px',
+            lineHeight: 1.35,
           }}
         >
           {movie.title || 'Selected Movie'}
@@ -212,7 +215,7 @@ function TicketQuantityPanel({
   maxTickets,
 }) {
   return (
-    <GlassPanel style={{ width: '340px', maxWidth: '100%' }}>
+    <GlassPanel style={{ width: '310px', maxWidth: '100%' }}>
       <div style={eyebrowStyle}>
         YOUR CINEMA EXPERIENCE
       </div>
@@ -221,15 +224,9 @@ function TicketQuantityPanel({
         Select Tickets
       </h2>
 
-      <MovieInformation movie={movie} />
+      <MovieInformation movie={movie} compact />
 
-      <div
-        style={{
-          height: '1px',
-          background: 'rgba(217,183,121,0.2)',
-          margin: '23px 0',
-        }}
-      />
+      <div style={dividerStyle} />
 
       <div style={smallTextStyle}>
         HOW MANY SEATS?
@@ -244,25 +241,19 @@ function TicketQuantityPanel({
       <div
         style={{
           color: COLORS.muted,
-          fontSize: '11px',
-          marginTop: '12px',
+          fontSize: '10px',
+          marginTop: '8px',
         }}
       >
         Maximum {maxTickets} tickets per booking.
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          gap: '10px',
-          marginTop: '28px',
-        }}
-      >
-        <ActionButton secondary onClick={onBack}>
+      <div style={actionRowStyle}>
+        <ActionButton secondary compact onClick={onBack}>
           BACK
         </ActionButton>
 
-        <ActionButton onClick={onContinue}>
+        <ActionButton compact onClick={onContinue}>
           CHOOSE SEATS →
         </ActionButton>
       </div>
@@ -271,7 +262,7 @@ function TicketQuantityPanel({
 }
 
 // ==========================================
-// SEAT SELECTION SUMMARY
+// SEAT SELECTION PANEL
 // ==========================================
 
 function SeatSelectionPanel({
@@ -281,28 +272,40 @@ function SeatSelectionPanel({
   pricePerSeat = 0,
   onContinue,
   onBack,
+  onExploreSeat,
 }) {
   const total = selectedSeats.length * pricePerSeat
-
   const complete = selectedSeats.length === ticketCount
+  const hasSelection = selectedSeats.length > 0
 
   return (
-    <GlassPanel style={{ width: '340px', maxWidth: '100%' }}>
+    <GlassPanel
+      style={{
+        width: '292px',
+        maxWidth: '100%',
+        padding: '15px',
+      }}
+    >
       <div style={eyebrowStyle}>
         YOUR BOOKING
       </div>
 
-      <h2 style={headingStyle}>
+      <h2
+        style={{
+          ...headingStyle,
+          fontSize: '20px',
+          marginTop: '6px',
+        }}
+      >
         Select Your Seats
       </h2>
 
-      <MovieInformation movie={movie} />
+      <MovieInformation movie={movie} compact />
 
       <div
         style={{
-          height: '1px',
-          background: 'rgba(217,183,121,0.2)',
-          margin: '22px 0',
+          ...dividerStyle,
+          margin: '14px 0',
         }}
       />
 
@@ -314,22 +317,22 @@ function SeatSelectionPanel({
         style={{
           display: 'flex',
           flexWrap: 'wrap',
-          gap: '8px',
-          marginTop: '13px',
-          minHeight: '38px',
+          gap: '6px',
+          marginTop: '9px',
+          minHeight: '30px',
         }}
       >
-        {selectedSeats.length > 0 ? (
+        {hasSelection ? (
           selectedSeats.map((seat) => (
             <span
               key={seat}
               style={{
-                padding: '8px 12px',
+                padding: '6px 9px',
                 borderRadius: '6px',
                 background: 'rgba(217,183,121,0.14)',
                 border: '1px solid rgba(217,183,121,0.4)',
                 color: COLORS.champagne,
-                fontSize: '12px',
+                fontSize: '11px',
                 fontWeight: 600,
               }}
             >
@@ -345,19 +348,50 @@ function SeatSelectionPanel({
 
       <div
         style={{
-          marginTop: '20px',
+          marginTop: '10px',
           color: COLORS.muted,
-          fontSize: '12px',
+          fontSize: '11px',
         }}
       >
         {selectedSeats.length} of {ticketCount} seats selected
       </div>
 
+      {/* 360 DEGREE SEAT PREVIEW */}
+
+      {hasSelection && (
+        <button
+          type="button"
+          onClick={() =>
+            onExploreSeat?.(
+              selectedSeats[selectedSeats.length - 1]
+            )
+          }
+          style={{
+            width: '100%',
+            marginTop: '12px',
+            padding: '11px',
+            borderRadius: '8px',
+            border: '1px solid rgba(233,204,145,0.65)',
+            background:
+              'linear-gradient(135deg,rgba(117,67,84,0.85),rgba(50,25,35,0.92))',
+            color: COLORS.champagne,
+            fontSize: '10px',
+            fontWeight: 800,
+            letterSpacing: '0.8px',
+            cursor: 'pointer',
+            boxShadow:
+              'inset 0 0 18px rgba(217,183,121,0.06)',
+          }}
+        >
+          EXPLORE FROM{' '}
+          {selectedSeats[selectedSeats.length - 1]} · 360°
+        </button>
+      )}
+
       <div
         style={{
-          height: '1px',
-          background: 'rgba(217,183,121,0.2)',
-          margin: '20px 0',
+          ...dividerStyle,
+          margin: '14px 0 12px',
         }}
       />
 
@@ -375,7 +409,7 @@ function SeatSelectionPanel({
         <span
           style={{
             color: COLORS.champagne,
-            fontSize: '22px',
+            fontSize: '20px',
             fontWeight: 700,
           }}
         >
@@ -385,16 +419,16 @@ function SeatSelectionPanel({
 
       <div
         style={{
-          display: 'flex',
-          gap: '10px',
-          marginTop: '25px',
+          ...actionRowStyle,
+          marginTop: '15px',
         }}
       >
-        <ActionButton secondary onClick={onBack}>
+        <ActionButton secondary compact onClick={onBack}>
           BACK
         </ActionButton>
 
         <ActionButton
+          compact
           disabled={!complete}
           onClick={onContinue}
         >
@@ -411,24 +445,37 @@ function SeatSelectionPanel({
 
 const eyebrowStyle = {
   color: COLORS.gold,
-  fontSize: '10px',
+  fontSize: '9px',
   fontWeight: 700,
-  letterSpacing: '2.5px',
+  letterSpacing: '2px',
 }
 
 const headingStyle = {
   color: COLORS.cream,
-  fontSize: '25px',
+  fontSize: '22px',
   fontWeight: 600,
-  margin: '10px 0 0',
+  margin: '7px 0 0',
   fontFamily: 'inherit',
+  lineHeight: 1.2,
 }
 
 const smallTextStyle = {
   color: COLORS.muted,
-  fontSize: '11px',
-  letterSpacing: '1.2px',
-  lineHeight: 1.8,
+  fontSize: '10px',
+  letterSpacing: '1px',
+  lineHeight: 1.65,
+}
+
+const dividerStyle = {
+  height: '1px',
+  background: 'rgba(217,183,121,0.2)',
+  margin: '15px 0',
+}
+
+const actionRowStyle = {
+  display: 'flex',
+  gap: '8px',
+  marginTop: '18px',
 }
 
 // ==========================================
@@ -437,22 +484,16 @@ const smallTextStyle = {
 
 export default function CinemaControls({
   mode = 'quantity',
-
   movie = null,
-
   quantity = 2,
   onQuantityChange,
-
   selectedSeats = [],
   ticketCount = 2,
-
   pricePerSeat = 0,
-
   maxTickets = 8,
-
   onContinue,
   onBack,
-
+  onExploreSeat,
   visible = true,
 }) {
   if (!visible) return null
@@ -461,12 +502,14 @@ export default function CinemaControls({
     <div
       style={{
         position: 'absolute',
-        right: '35px',
+        right: '22px',
         top: '50%',
         transform: 'translateY(-50%)',
         zIndex: 20,
-        width: '360px',
-        maxWidth: 'calc(100vw - 30px)',
+        width: mode === 'seats' ? '310px' : '325px',
+        maxWidth: 'calc(100vw - 28px)',
+        maxHeight: 'calc(100vh - 40px)',
+        overflowY: 'auto',
         pointerEvents: 'auto',
       }}
     >
@@ -489,6 +532,7 @@ export default function CinemaControls({
           pricePerSeat={pricePerSeat}
           onContinue={onContinue}
           onBack={onBack}
+          onExploreSeat={onExploreSeat}
         />
       )}
     </div>

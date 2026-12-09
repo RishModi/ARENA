@@ -1420,17 +1420,69 @@ import { CINEMA_MOVIES } from './CinemaLobby'
 // CINEMATIC CAMERA TRANSITION
 // ==========================================
 
-function CinemaCameraTransition({ view, controlsRef }) {
+// Seat coordinates match createSeatRecords() in CinemaSeats.jsx.
+// Keeping this formula in sync means the camera arrives at the exact selected row.
+function getSeatPreviewDestination(seatId) {
+  if (!seatId || typeof seatId !== 'string') return null
+
+  const rowIndex = seatId.charCodeAt(0) - 65
+  const seatIndex = Number.parseInt(seatId.slice(1), 10) - 1
+
+  if (
+    rowIndex < 0 || rowIndex > 7 ||
+    !Number.isInteger(seatIndex) || seatIndex < 0 || seatIndex > 11
+  ) {
+    return null
+  }
+
+  const seatsPerRow = 12
+  const rowSpacing = 2.05
+  const rowRise = 0.42
+  const seatSpacing = 1.35
+  const aisleWidth = 1.6
+  const leftHalf = Math.floor(seatsPerRow / 2)
+
+  const adjustedIndex = seatIndex < leftHalf
+    ? seatIndex
+    : seatIndex + aisleWidth / seatSpacing
+
+  const x = (adjustedIndex - (seatsPerRow - 1) / 2) * seatSpacing
+  const rowY = rowIndex * rowRise
+  const rowZ = -5 + rowIndex * rowSpacing
+
+  // Place the camera at seated eye level, over the selected seat cushion.
+  // The previous 1.9-unit height and 3.2-unit orbit radius made the camera
+  // float above and travel around the seat instead of feeling seated.
+  const eye = new THREE.Vector3(x, rowY + 1.35, rowZ + 0.18)
+
+  // Keep the orbit pivot extremely close to the eye position. This allows
+  // the user to look around from the seat without circling several metres
+  // away from it.
+  const screenDirection = new THREE.Vector3(0, 7.2, -13)
+    .sub(eye)
+    .normalize()
+  const target = eye.clone().addScaledVector(screenDirection, 0.25)
+
+  return { position: eye, target }
+}
+
+function CinemaCameraTransition({ view, controlsRef, seatPreviewId }) {
   const initialized = useRef(false)
   const previousView = useRef('exterior')
+  const previousSeatPreviewId = useRef(null)
+  const returnFromPreview = useRef({
+    position: new THREE.Vector3(0, 5.2, 9),
+    target: new THREE.Vector3(0, 5, 1),
+  })
 
   const transition = useRef({
     active: false,
     startTime: 0,
-    duration: 2.8,
-
+    duration: 2.4,
     fromPosition: new THREE.Vector3(),
     fromTarget: new THREE.Vector3(),
+    destinationPosition: new THREE.Vector3(),
+    destinationTarget: new THREE.Vector3(),
   })
 
   const destinations = useRef({
@@ -1438,17 +1490,11 @@ function CinemaCameraTransition({ view, controlsRef }) {
       position: new THREE.Vector3(0, 16, 49),
       target: new THREE.Vector3(0, 5, 5),
     },
-
     lobby: {
       position: new THREE.Vector3(0, 4, 4),
       target: new THREE.Vector3(0, 2, -5),
     },
-
     auditorium: {
-      // Start comfortably inside the central seating area.
-      // The orbit pivot stays near the middle of the room so the
-      // camera can rotate around the auditorium without requiring
-      // extreme zooming to get a useful view.
       position: new THREE.Vector3(0, 5.2, 9),
       target: new THREE.Vector3(0, 5, 1),
     },
@@ -1456,116 +1502,100 @@ function CinemaCameraTransition({ view, controlsRef }) {
 
   useFrame(({ camera, clock }) => {
     const controls = controlsRef.current
-
     if (!controls) return
-
-    // --------------------------------------
-    // INITIAL CAMERA SETUP
-    // --------------------------------------
 
     if (!initialized.current) {
       const initial = destinations.current.exterior
-
       camera.position.copy(initial.position)
       controls.target.copy(initial.target)
-
       controls.update()
-
       initialized.current = true
       previousView.current = view
-
+      previousSeatPreviewId.current = seatPreviewId || null
       return
     }
 
-    // --------------------------------------
-    // START A NEW TRANSITION
-    // --------------------------------------
+    const viewChanged = previousView.current !== view
+    const previewChanged = previousSeatPreviewId.current !== (seatPreviewId || null)
 
-    if (previousView.current !== view) {
+    if (viewChanged || previewChanged) {
+      const wasPreviewing = Boolean(previousSeatPreviewId.current)
+      const willPreview = Boolean(seatPreviewId)
+
       previousView.current = view
+      previousSeatPreviewId.current = seatPreviewId || null
 
       const currentTransition = transition.current
-
       currentTransition.fromPosition.copy(camera.position)
       currentTransition.fromTarget.copy(controls.target)
-
       currentTransition.startTime = clock.elapsedTime
       currentTransition.active = true
-
       controls.enabled = false
+
+      if (willPreview && !wasPreviewing) {
+        // Remember the exact camera composition the user had before preview.
+        returnFromPreview.current.position.copy(camera.position)
+        returnFromPreview.current.target.copy(controls.target)
+      }
+
+      let destination = null
+
+      if (willPreview) {
+        destination = getSeatPreviewDestination(seatPreviewId)
+      } else if (wasPreviewing && view === 'auditorium') {
+        destination = returnFromPreview.current
+      } else {
+        destination = destinations.current[view]
+      }
+
+      if (destination) {
+        currentTransition.destinationPosition.copy(destination.position)
+        currentTransition.destinationTarget.copy(destination.target)
+      } else {
+        currentTransition.active = false
+        controls.enabled = true
+      }
     }
 
-    if (!transition.current.active) return
-
-    // --------------------------------------
-    // DESTINATION
-    // --------------------------------------
-
-    const destination = destinations.current[view]
-
-    if (!destination) return
-
     const currentTransition = transition.current
+    if (!currentTransition.active) return
 
-    // --------------------------------------
-    // TIME-BASED SMOOTH ANIMATION
-    // --------------------------------------
-
-    const elapsed =
-      clock.elapsedTime - currentTransition.startTime
-
+    const elapsed = clock.elapsedTime - currentTransition.startTime
     const progress = THREE.MathUtils.clamp(
       elapsed / currentTransition.duration,
       0,
       1
     )
-
-    // Quintic smoothstep:
-    // Smooth acceleration and smooth deceleration.
-
     const eased =
       progress * progress * progress *
       (progress * (progress * 6 - 15) + 10)
 
-    // --------------------------------------
-    // CAMERA MOVEMENT
-    // --------------------------------------
-
     camera.position.lerpVectors(
       currentTransition.fromPosition,
-      destination.position,
+      currentTransition.destinationPosition,
       eased
     )
-
-    // --------------------------------------
-    // CAMERA LOOK DIRECTION
-    // --------------------------------------
-
     controls.target.lerpVectors(
       currentTransition.fromTarget,
-      destination.target,
+      currentTransition.destinationTarget,
       eased
     )
-
     controls.update()
 
-    // --------------------------------------
-    // COMPLETE TRANSITION
-    // --------------------------------------
-
     if (progress >= 1) {
-      camera.position.copy(destination.position)
-
-      controls.target.copy(destination.target)
-
+      camera.position.copy(currentTransition.destinationPosition)
+      controls.target.copy(currentTransition.destinationTarget)
       controls.update()
-
       currentTransition.active = false
 
-      // Use a tighter orbit radius inside the auditorium. The pivot
-      // remains central, and unrestricted azimuth allows a full 360°
-      // horizontal view without the camera drifting outside the hall.
-      if (view === 'auditorium') {
+      if (seatPreviewId) {
+        // Near-zero orbit radius keeps the camera seated in one position.
+        // A small zoom range is retained without allowing it to drift away.
+        controls.minDistance = 0.15
+        controls.maxDistance = 0.45
+        controls.minPolarAngle = 0.18
+        controls.maxPolarAngle = 2.85
+      } else if (view === 'auditorium') {
         controls.minDistance = 2.5
         controls.maxDistance = 10.5
         controls.minPolarAngle = 0.25
@@ -1892,6 +1922,8 @@ function CinemaScene() {
 
   const [selectedSeats, setSelectedSeats] = useState([])
 
+  const [seatPreviewId, setSeatPreviewId] = useState(null)
+
   const [bookingConfirmed, setBookingConfirmed] = useState(false)
 
   // ----------------------------------------
@@ -1903,6 +1935,7 @@ function CinemaScene() {
 
     setTicketQuantity(2)
     setSelectedSeats([])
+    setSeatPreviewId(null)
 
     setBookingStep('quantity')
   }
@@ -1913,6 +1946,7 @@ function CinemaScene() {
 
   const handleQuantityContinue = () => {
     setSelectedSeats([])
+    setSeatPreviewId(null)
 
     setBookingStep('seats')
     setView('auditorium')
@@ -1941,12 +1975,23 @@ function CinemaScene() {
   // ----------------------------------------
 
   const handleBackToLobby = () => {
+    setSeatPreviewId(null)
     setView('lobby')
     setBookingStep('quantity')
   }
 
   const handleBackToSeats = () => {
+    setSeatPreviewId(null)
     setBookingStep('seats')
+  }
+
+  const handleExploreSeat = (seatId) => {
+    if (!selectedSeats.includes(seatId)) return
+    setSeatPreviewId(seatId)
+  }
+
+  const handleReturnFromSeatPreview = () => {
+    setSeatPreviewId(null)
   }
 
   // ----------------------------------------
@@ -2035,6 +2080,7 @@ function CinemaScene() {
         <CinemaCameraTransition
           view={view}
           controlsRef={controlsRef}
+          seatPreviewId={seatPreviewId}
         />
 
         {/* ORBIT CONTROLS */}
@@ -2091,7 +2137,7 @@ function CinemaScene() {
             </button>
           )}
 
-          {view === 'auditorium' && (
+          {view === 'auditorium' && !seatPreviewId && (
             <button
               onClick={handleBackToLobby}
               style={navigationButtonStyle}
@@ -2127,7 +2173,7 @@ function CinemaScene() {
       {/* SEAT SELECTION PANEL */}
       {/* ================================== */}
 
-      {view === 'auditorium' && bookingStep === 'seats' && (
+      {view === 'auditorium' && bookingStep === 'seats' && !seatPreviewId && (
         <CinemaControls
           mode="seats"
           movie={selectedMovie}
@@ -2139,7 +2185,84 @@ function CinemaScene() {
           visible
           onContinue={() => setBookingStep('summary')}
           onBack={handleBackToLobby}
+          onExploreSeat={handleExploreSeat}
         />
+      )}
+
+      {/* ================================== */}
+      {/* SELECTED-SEAT 360° PREVIEW */}
+      {/* ================================== */}
+
+      {view === 'auditorium' && seatPreviewId && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '22px',
+            right: '22px',
+            zIndex: 25,
+            width: 'min(310px, calc(100vw - 36px))',
+            padding: '15px 16px',
+            borderRadius: '12px',
+            border: '1px solid rgba(233,204,145,0.38)',
+            background: 'linear-gradient(145deg,rgba(50,25,35,0.92),rgba(25,21,25,0.9))',
+            color: '#E7D7BD',
+            backdropFilter: 'blur(18px)',
+            boxShadow: '0 12px 38px rgba(0,0,0,0.32)',
+          }}
+        >
+          <div
+            style={{
+              color: '#D9B779',
+              fontSize: '9px',
+              fontWeight: 800,
+              letterSpacing: '2px',
+            }}
+          >
+            360° SEAT PREVIEW
+          </div>
+
+          <div
+            style={{
+              marginTop: '5px',
+              color: '#F1D5A0',
+              fontSize: '17px',
+              fontWeight: 700,
+            }}
+          >
+            Viewing from {seatPreviewId}
+          </div>
+
+          <div
+            style={{
+              marginTop: '5px',
+              color: '#BEB0A1',
+              fontSize: '11px',
+              lineHeight: 1.5,
+            }}
+          >
+            Drag to look around · Scroll to zoom
+          </div>
+
+          <button
+            type="button"
+            onClick={handleReturnFromSeatPreview}
+            style={{
+              width: '100%',
+              marginTop: '12px',
+              padding: '10px 12px',
+              borderRadius: '8px',
+              border: '1px solid rgba(233,204,145,0.65)',
+              background: 'linear-gradient(135deg,#754354,#542638)',
+              color: '#E9CC91',
+              fontSize: '10px',
+              fontWeight: 800,
+              letterSpacing: '1px',
+              cursor: 'pointer',
+            }}
+          >
+            ← RETURN TO SEAT SELECTION
+          </button>
+        </div>
       )}
 
       {/* ================================== */}
@@ -2223,6 +2346,7 @@ function CinemaScene() {
                 setBookingConfirmed(false)
                 setSelectedMovie(null)
                 setSelectedSeats([])
+                setSeatPreviewId(null)
                 setTicketQuantity(2)
                 setBookingStep('movie')
                 setView('exterior')
