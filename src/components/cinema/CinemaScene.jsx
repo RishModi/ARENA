@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { Canvas, useFrame } from '@react-three/fiber'
 
@@ -1414,29 +1414,95 @@ function CinemaModel() {
 
 function CinemaCameraTransition({ view, controlsRef }) {
   const initialized = useRef(false)
+  const previousView = useRef(view)
+  const transitionActive = useRef(false)
+
+  const exteriorPosition = useRef(
+    new THREE.Vector3(0, 16, 49)
+  )
+
+  const exteriorTarget = useRef(
+    new THREE.Vector3(0, 5, 5)
+  )
+
+  const lobbyPosition = useRef(
+    new THREE.Vector3(0, 4, 4)
+  )
+
+  const lobbyTarget = useRef(
+    new THREE.Vector3(0, 2, -5)
+  )
+
+  // Start transition only when the view changes
+  useEffect(() => {
+    if (previousView.current === view) return
+
+    previousView.current = view
+    transitionActive.current = true
+
+    if (controlsRef.current) {
+      controlsRef.current.enabled = false
+    }
+  }, [view, controlsRef])
 
   useFrame(({ camera }) => {
-    if (!controlsRef.current) return
+    const controls = controlsRef.current
+
+    if (!controls) return
+
+    // Set initial camera target once
+    if (!initialized.current) {
+      controls.target.set(0, 5, 5)
+      controls.update()
+
+      initialized.current = true
+      return
+    }
+
+    // IMPORTANT: Do not move the camera after transition ends
+    if (!transitionActive.current) return
 
     const destinationPosition =
       view === 'lobby'
-        ? new THREE.Vector3(0, 4, 4)
-        : new THREE.Vector3(0, 16, 49)
+        ? lobbyPosition.current
+        : exteriorPosition.current
 
     const destinationTarget =
       view === 'lobby'
-        ? new THREE.Vector3(0, 2, -5)
-        : new THREE.Vector3(0, 5, 5)
+        ? lobbyTarget.current
+        : exteriorTarget.current
 
-    camera.position.lerp(destinationPosition, 0.045)
+    // Smooth camera movement
+    camera.position.lerp(destinationPosition, 0.055)
 
-    controlsRef.current.target.lerp(destinationTarget, 0.045)
+    controls.target.lerp(destinationTarget, 0.055)
 
-    controlsRef.current.update()
+    controls.update()
+
+    // Check whether transition is complete
+    const positionReached =
+      camera.position.distanceTo(destinationPosition) < 0.025
+
+    const targetReached =
+      controls.target.distanceTo(destinationTarget) < 0.025
+
+    if (positionReached && targetReached) {
+      camera.position.copy(destinationPosition)
+
+      controls.target.copy(destinationTarget)
+
+      transitionActive.current = false
+
+      // Give control back to the user
+      controls.enabled = true
+
+      controls.update()
+    }
   })
 
   return null
 }
+
 
 // ==========================================
 // CINEMA SCENE
@@ -1444,6 +1510,7 @@ function CinemaCameraTransition({ view, controlsRef }) {
 
 function CinemaScene() {
   const controlsRef = useRef()
+
   const [view, setView] = useState('exterior')
 
   return (
@@ -1456,6 +1523,7 @@ function CinemaScene() {
         overflow: 'hidden',
       }}
     >
+
       <Canvas
         shadows
         camera={{
@@ -1470,15 +1538,25 @@ function CinemaScene() {
           powerPreference: 'high-performance',
         }}
       >
+
         {/* EXTERIOR */}
+
         {view === 'exterior' && <CinemaModel />}
 
+
         {/* INTERIOR LOBBY */}
+
         {view === 'lobby' && (
           <>
-            <color attach="background" args={['#29272A']} />
+            <color
+              attach="background"
+              args={['#29272A']}
+            />
 
-            <fog attach="fog" args={['#29272A', 35, 85]} />
+            <fog
+              attach="fog"
+              args={['#29272A', 35, 85]}
+            />
 
             <ambientLight intensity={0.9} />
 
@@ -1521,34 +1599,51 @@ function CinemaScene() {
           </>
         )}
 
+
+        {/* CAMERA TRANSITION */}
+
         <CinemaCameraTransition
           view={view}
           controlsRef={controlsRef}
         />
 
+
+        {/* 360 DEGREE ORBIT CONTROLS */}
+
         <OrbitControls
           ref={controlsRef}
           makeDefault
+
+          enableRotate={true}
           enablePan={false}
-          enableDamping
+          enableZoom={true}
+
+          enableDamping={true}
           dampingFactor={0.06}
+
           minDistance={3}
           maxDistance={65}
-          minPolarAngle={0.15}
-          maxPolarAngle={Math.PI / 2.05}
-          target={
-            view === 'lobby'
-              ? [0, 2, -5]
-              : [0, 5, 5]
-          }
+
+          // Vertical viewing range
+          minPolarAngle={0.08}
+          maxPolarAngle={Math.PI * 0.75}
+
+          // UNRESTRICTED HORIZONTAL ROTATION
+          minAzimuthAngle={-Infinity}
+          maxAzimuthAngle={Infinity}
         />
+
       </Canvas>
 
+
       {/* NAVIGATION BUTTON */}
+
       <button
         onClick={() => {
           setView((current) =>
-            current === 'exterior' ? 'lobby' : 'exterior'
+            current === 'exterior'
+              ? 'lobby'
+              : 'exterior'
           )
         }}
         style={{
@@ -1556,16 +1651,22 @@ function CinemaScene() {
           bottom: '35px',
           left: '50%',
           transform: 'translateX(-50%)',
+
           padding: '15px 34px',
+
           border: '1px solid rgba(233,204,145,0.7)',
           borderRadius: '8px',
+
           background: 'rgba(50,25,35,0.92)',
           color: '#F1D6A5',
+
           fontSize: '14px',
           fontWeight: 600,
           letterSpacing: '2px',
+
           cursor: 'pointer',
           zIndex: 10,
+
           backdropFilter: 'blur(15px)',
           whiteSpace: 'nowrap',
         }}
@@ -1573,7 +1674,9 @@ function CinemaScene() {
         {view === 'exterior'
           ? 'ENTER CINEMA →'
           : '← BACK TO EXTERIOR'}
+
       </button>
+
     </div>
   )
 }

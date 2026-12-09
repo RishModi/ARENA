@@ -16,7 +16,6 @@ function Cinema() {
         background: '#10141D',
       }}
     >
-
       {/* 3D CINEMA */}
 
       <CinemaScene />
@@ -29,7 +28,7 @@ function Cinema() {
           position: 'absolute',
           top: '28px',
           left: '30px',
-          zIndex: 10,
+          zIndex: 100,
           display: 'flex',
           alignItems: 'center',
           gap: '9px',
@@ -54,7 +53,7 @@ function Cinema() {
           top: '28px',
           left: '50%',
           transform: 'translateX(-50%)',
-          zIndex: 10,
+          zIndex: 100,
           textAlign: 'center',
           pointerEvents: 'none',
           color: '#F0D7AE',
@@ -88,9 +87,8 @@ function Cinema() {
         style={{
           position: 'absolute',
           bottom: '28px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          zIndex: 10,
+          left: '30px',
+          zIndex: 100,
           display: 'flex',
           alignItems: 'center',
           gap: '9px',
